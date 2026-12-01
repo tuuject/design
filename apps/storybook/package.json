@@ -7,6 +7,7 @@
     "build": "storybook build -o dist",
     "typecheck": "tsc -p tsconfig.json",
     "shots": "node scripts/shots.mjs",
+    "record": "node scripts/record.mjs",
     "deploy": "wrangler deploy",
     "rtl-check": "node scripts/rtl-check.mjs"
   },
@@ -17,6 +18,7 @@
     "react-dom": "^19.3.0"
   },
   "devDependencies": {
+    "@iconify-icons/fa7-solid": "^2.0.0",
     "@pandacss/dev": "^2.1.2",
     "@storybook/addon-docs": "^10.6.1",
     "@storybook/react-vite": "^10.6.1",

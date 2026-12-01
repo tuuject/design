@@ -13,6 +13,13 @@ export {
 export { Card, type CardProps } from './card/Card.js';
 export { ChatBubble, type ChatBubbleProps } from './chat-bubble/ChatBubble.js';
 export { Checkbox, type CheckboxProps } from './checkbox/Checkbox.js';
+export {
+  type CommandEntry,
+  type CommandGroup,
+  type CommandItem,
+  CommandPalette,
+  type CommandPaletteProps,
+} from './command-palette/CommandPalette.js';
 export { Dialog, type DialogProps } from './dialog/Dialog.js';
 export {
   type Direction,

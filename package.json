@@ -22,6 +22,7 @@
     "publish:packages": "node scripts/check-versions.mjs && pnpm build:packages && pnpm --filter @tuuject/koi-tokens publish && pnpm --filter @tuuject/koi-core publish && pnpm --filter @tuuject/koi-react publish",
     "typecheck": "pnpm -r typecheck",
     "shots": "pnpm --filter storybook shots",
+    "record": "pnpm --filter storybook record",
     "rtl-check": "pnpm --filter storybook rtl-check",
     "lint": "biome lint . && biome format .",
     "lint:fix": "biome lint --write --unsafe . && biome format --write .",

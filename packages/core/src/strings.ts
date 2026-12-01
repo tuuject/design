@@ -21,6 +21,10 @@ export const strings = {
   selectPlaceholder: '请选择',
   search: '搜索',
   noMatches: '无匹配项',
+  /** A CommandPalette's accessible name. */
+  commandPalette: '命令面板',
+  /** A CommandPalette's search box: its placeholder and accessible name. */
+  commandSearch: '输入关键词搜索',
   /** Tag's × button; the tag's label follows it. */
   remove: '移除',
   /** An empty Table's message. */

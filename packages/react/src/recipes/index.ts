@@ -7,6 +7,7 @@ import { card } from './card.js';
 import { chatBubble } from './chat-bubble.js';
 import { checkbox } from './checkbox.js';
 import { collectionEditor } from './collection-editor.js';
+import { commandPalette } from './command-palette.js';
 import { dialog } from './dialog.js';
 import { drawer } from './drawer.js';
 import { dropZone } from './drop-zone.js';
@@ -44,6 +45,7 @@ export const slotRecipes = {
   card,
   checkbox,
   collectionEditor,
+  commandPalette,
   dialog,
   drawer,
   dropZone,

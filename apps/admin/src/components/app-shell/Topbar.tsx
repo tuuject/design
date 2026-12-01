@@ -4,6 +4,7 @@ import { useUiStore } from '../../stores/ui';
 import { MenuIcon, PanelLeftIcon, RowsIcon } from '../icons';
 import { Brand } from './Brand';
 import { Breadcrumbs } from './Breadcrumbs';
+import { PageSearch } from './PageSearch';
 import {
   COLUMN_OFFSET,
   CONTENT_MAX_WIDTH,
@@ -93,6 +94,7 @@ export function Topbar() {
         )}
         <Breadcrumbs />
         <div className={css({ flex: '1' })} />
+        <PageSearch />
         <ThemeToggle />
         <IconButton
           icon={horizontal ? <PanelLeftIcon /> : <RowsIcon />}

@@ -10,9 +10,12 @@ interface UiState {
   navLayout: NavLayout;
   /** Mobile off-canvas navigation drawer. Never persisted. */
   mobileNavOpen: boolean;
+  /** The page search palette (⌘K / Ctrl+K). Never persisted; any page change closes it, like the drawer. */
+  pageSearchOpen: boolean;
   toggleSidebar: () => void;
   setNavLayout: (layout: NavLayout) => void;
   setMobileNavOpen: (open: boolean) => void;
+  setPageSearchOpen: (open: boolean) => void;
 }
 
 export const useUiStore = create<UiState>()(
@@ -21,9 +24,11 @@ export const useUiStore = create<UiState>()(
       sidebarCollapsed: false,
       navLayout: 'sidebar',
       mobileNavOpen: false,
+      pageSearchOpen: false,
       toggleSidebar: () => set((s) => ({ sidebarCollapsed: !s.sidebarCollapsed })),
       setNavLayout: (layout) => set({ navLayout: layout }),
       setMobileNavOpen: (open) => set({ mobileNavOpen: open }),
+      setPageSearchOpen: (open) => set({ pageSearchOpen: open }),
     }),
     {
       name: 'koi-admin-ui',

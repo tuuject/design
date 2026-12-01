@@ -15,10 +15,13 @@ const router = createRouter({
   defaultPreload: 'intent',
 });
 
-// Any page change closes the mobile drawer, including back / forward, which no click handler sees.
+// Any page change closes the mobile drawer and the page search, including back / forward, which no click handler
+// sees: both list pages relative to where the user was.
 router.subscribe('onResolved', ({ pathChanged }) => {
   if (pathChanged) {
-    useUiStore.getState().setMobileNavOpen(false);
+    const ui = useUiStore.getState();
+    ui.setMobileNavOpen(false);
+    ui.setPageSearchOpen(false);
   }
 });
 

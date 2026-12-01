@@ -21,6 +21,7 @@
     "@tanstack/react-router": "^1.170.44",
     "@tuuject/koi-react": "workspace:*",
     "@tuuject/koi-tokens": "workspace:*",
+    "fuse.js": "^7.5.0",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "react-hook-form": "^7.90.0",

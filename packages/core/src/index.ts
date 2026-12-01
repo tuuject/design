@@ -12,6 +12,7 @@ export * from './chat-bubble.js';
 export * from './change-details.js';
 export * from './checkbox.js';
 export * from './collection-editor.js';
+export * from './command-palette.js';
 export * from './common.js';
 export * from './dialog.js';
 export * from './divider.js';

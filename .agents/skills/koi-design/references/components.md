@@ -21,6 +21,7 @@ Use a component before styling a `div`. For how a chosen component looks and beh
 | 2–5 visible exclusive options | RadioGroup | Select |
 | Short list (≤ ~15) | Select (native) | SelectPanel |
 | Groups, rich rows, search | SelectPanel | Select |
+| Jump to a page or run a command from anywhere; site search | CommandPalette | Menu, SelectPanel |
 | 2–6 peer views of one content | Tabs | Tabs for page navigation |
 | App navigation | NavMenu (not yet ported; Admin has a stopgap Sidebar) | Tabs |
 | Known layout, unknown data | Skeleton | Spinner |
@@ -30,7 +31,7 @@ Use a component before styling a `div`. For how a chosen component looks and beh
 | Rendered markdown / rich HTML | Prose (`md` 16px for articles, `sm` 14px among UI text) | hand-styling `h1`/`ul`/`code` |
 | Grouping related content | Card (`outlined` / `filled`; `glass` only over imagery) | a hand-drawn bordered box |
 
-Not in Koi yet: dropdown Menu, Popover, date picker, free-text autocomplete, Slider, Sheet. The Admin template uses Base UI's Menu directly for its user menu, styled like SelectPanel's panel (`agent-doc/admin.md`). A new one needs a spec before it ships in the library.
+Not in Koi yet: date picker, free-text autocomplete. The Admin template uses Base UI's Menu directly for its user menu, styled like SelectPanel's panel (`agent-doc/admin.md`). A new one needs a spec before it ships in the library.
 
 ## Buttons
 

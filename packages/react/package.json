@@ -15,6 +15,7 @@
     "./card": "./src/card/Card.tsx",
     "./chat-bubble": "./src/chat-bubble/ChatBubble.tsx",
     "./checkbox": "./src/checkbox/Checkbox.tsx",
+    "./command-palette": "./src/command-palette/CommandPalette.tsx",
     "./dialog": "./src/dialog/Dialog.tsx",
     "./divider": "./src/divider/Divider.tsx",
     "./direction": "./src/direction.tsx",
@@ -144,6 +145,10 @@
       "./checkbox": {
         "types": "./dist/checkbox/Checkbox.d.ts",
         "default": "./dist/checkbox/Checkbox.js"
+      },
+      "./command-palette": {
+        "types": "./dist/command-palette/CommandPalette.d.ts",
+        "default": "./dist/command-palette/CommandPalette.js"
       },
       "./dialog": {
         "types": "./dist/dialog/Dialog.d.ts",

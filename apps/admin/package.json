@@ -9,7 +9,10 @@
     "preview": "vite preview",
     "electron:dev": "electron electron/main.ts --dev",
     "electron:preview": "vite build && electron electron/main.ts",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json",
+    "shots": "node scripts/capture.mjs shots",
+    "shots:compare": "node scripts/capture.mjs compare",
+    "record": "node scripts/capture.mjs record"
   },
   "dependencies": {
     "@base-ui/react": "^1.8.0",
@@ -31,6 +34,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "electron": "^45.2.2",
+    "playwright": "^1.63.0",
     "typescript": "^7.0.2",
     "vite": "^8.3.3"
   }

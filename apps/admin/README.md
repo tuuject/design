@@ -22,6 +22,10 @@ pnpm dev:admin:status # is this checkout's server running? (0 + URL and log path
 pnpm check            # static checks + typecheck (includes this app)
 pnpm --filter admin build
 
+pnpm shots:admin [scenario…]            # light + dark screenshots of scenarios/*.mjs into .temp/admin-shots/<KOI_SHOTS_LABEL>/
+pnpm shots:admin:compare before after   # the two labels side by side, into .temp/admin-shots/compare/
+pnpm record:admin [scenario…]           # the same scenarios as videos, into .temp/admin-recordings/
+
 pnpm dev:admin:electron                 # Electron window on the running dev server (start pnpm dev:admin first)
 pnpm --filter admin electron:preview    # vite build, then Electron on the built app (served as app://admin/)
 ```

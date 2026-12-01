@@ -49,6 +49,15 @@ Biome 负责 lint 和格式，配置在根 `biome.json`。格式化风格与 `pl
 - story 可以给自己加 `koi-shot-<宽>x<高>` 标签（`Components/I18nStress` 的手机 story 是 `koi-shot-390x1500`），`shots.mjs` 会为它换视口：固定定位的 Dialog / Drawer / Toast 跟随视口，不是 story 的盒子。用标签而不是 story 参数，因为脚本只拿得到 Storybook 的 index（里面有 tags，没有 parameters）。
 - `Components/I18nStress` 用真实德语 / 阿拉伯语长文案在桌面 / 平板 / 手机下压测组件；`Components/RtlProbe` 是下面 `pnpm rtl-check` 的探针。
 
+## `pnpm record`
+
+`apps/storybook/scripts/record.mjs`：截图看不出交互（键盘、焦点、筛选、动效），交互改动的验收材料是录屏。自己起 Storybook（端口 6199），跑完关掉；`KOI_BASE_URL=http://localhost:<端口>` 改为对着已在跑的 Storybook 录（baseline worktree 的改前版本、用户自己开的 6006），同一份场景就能录改前和改后。
+
+- 场景文件：`apps/storybook/scenarios/<名字>.mjs`，默认导出 `{ name, story, viewport?, steps: async ({ page, pause }) => {} }` 数组，`story` 是 story id（`components-commandpalette--default`），`steps` 用 Playwright 操作页面。能便宜地断言就断言（对话框已卸载、焦点回到触发按钮、`location.hash` 变了），行为坏了要让这次运行失败，而不是只在视频里看着不对。场景文件入库，下次改同一组件时复用。
+- 产物：`.temp/recordings/<文件>-<场景>_<主题>.webm`，外加最后一帧的 png；`KOI_RECORD_OUT` 换目录。`KOI_THEME=dark` 录深色。
+- 某一步失败或页面有 console error 时退出码 1，末尾列出失败项。
+- 录屏由 QA subagent 来写场景和跑（`tuu-create-feature` 的 `references/ui-acceptance.md`），实现者自己只走顺利路径。
+
 ## `pnpm rtl-check`
 
 `apps/storybook/scripts/rtl-check.mjs`：截图看不出来的行为，用 Playwright 断言。自己起 Storybook（端口 6199），跑完关掉。

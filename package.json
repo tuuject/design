@@ -42,10 +42,7 @@
   "skills": [
     {
       "source": "tuuject/skills",
-      "ref": "v0.3.0",
-      "skills": [
-        "tuu-create-feature"
-      ]
+      "ref": "v0.4.0"
     }
   ]
 }

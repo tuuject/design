@@ -24,7 +24,7 @@ koi-ui/
 │   ├── react/       # @tuuject/koi-react：web 组件，Base UI（行为）+ Panda CSS v2（recipes）
 │   └── native/      # @tuuject/koi-native：Expo 组件，Tamagui；目前只有 config
 ├── apps/storybook/  # Storybook 10：组件文档 + 视觉测试台（pnpm shots、pnpm record）
-├── apps/admin/      # Koi Admin Template：Vite + TanStack Router + Zustand 后台模板（pnpm dev:admin）
+├── apps/admin/      # Koi Admin Template：Vite + TanStack Router + Zustand 后台模板（pnpm dev:admin、pnpm shots:admin、pnpm record:admin）
 ├── docs/spec/       # 设计规范：README.md 是品牌手册，components/<Name>.md 是逐组件 spec
 ├── agent-doc/       # 面向 agent 的主题文档、计划
 ├── scripts/         # pnpm check 里的静态检查
@@ -89,6 +89,7 @@ koi-ui/
 - `pnpm lint:fix`：Biome 自动修复 + 格式化。含 `--unsafe`，会改语义（例如删 hook 依赖），跑完必须 review diff。
 - `pnpm shots [组件…]`：截每个 story 的浅色和深色到 `apps/storybook/shots/`。`KOI_PALETTE=rose` / `KOI_FONT=chill` 截其它配色 / 字体，`KOI_DIR=rtl` 截 RTL。任何视觉改动后都要打开 PNG 看。
 - `pnpm record [场景文件…]`：按 `apps/storybook/scenarios/<名字>.mjs` 里的场景驱动 Storybook 录交互视频（Playwright），产物在 `.temp/recordings/`（webm + 最后一帧 png）。`KOI_THEME=dark` 录深色，`KOI_BASE_URL` 指向已在跑的 Storybook（比如 baseline worktree 的）。交互改动的验收用它，场景文件随 PR 入库。
+- `pnpm shots:admin [场景文件…]`：按 `apps/admin/scenarios/<名字>.mjs` 里的场景截 Admin 模板的浅色和深色到 `.temp/admin-shots/<标签>/`（`KOI_SHOTS_LABEL=before|after`，默认 `current`）；`pnpm shots:admin:compare [before after]` 把同名的两张左右拼到 `.temp/admin-shots/compare/`。`pnpm record:admin [场景文件…]` 录同一批场景的交互视频到 `.temp/admin-recordings/`（`KOI_THEME=dark` 录深色）。两者自己在 3199 起 Vite 并关掉，`KOI_BASE_URL` 可改对着已在跑的 server（如 baseline worktree 的）；新 checkout 先 `pnpm codegen`。场景格式见 `apps/admin/scripts/capture.mjs` 开头，场景文件随 PR 入库。
 - `pnpm rtl-check`：用 Playwright 断言截图看不出来的方向/长文案行为（浮层对齐、Drawer 边、控件高度、长词换行）。改 RTL 或长文案相关的东西后跑，细节见 [verification.md](agent-doc/verification.md)。
 - `pnpm dev`：tokens + codegen + Storybook（端口 6006），输出同时写进 `.temp/dev-storybook.log`。长期进程。
 - `pnpm dev:status`：本 checkout 的 Storybook dev server 在跑时退出码 0，并打印地址和日志路径；没在跑是 1；端口被别的 server 占着（另一个 worktree 的、或不报 checkout 的）是 3。
@@ -113,7 +114,7 @@ koi-ui/
 
 两个命令都由 `scripts/dev-server.mjs` 启动（纯 Node，Windows 也能跑）。端口被占时直接失败（admin 的 `strictPort`、Storybook 的 `--exact-port`），不会换端口再起第二个。两个 app 的 Vite 配置都在响应里带 `X-Koi-Checkout`（URI 编码的仓库根路径），`--status` 和 Electron 的 dev 模式靠它分辨端口上是不是本 checkout 的 server。
 
-**判断标准**：正常情况下不会自行退出的命令，就属于长期进程。`pnpm shots`、`pnpm record` 会自己启动并关闭 Storybook，`pnpm check`、构建都会正常结束，不受此限制。
+**判断标准**：正常情况下不会自行退出的命令，就属于长期进程。`pnpm shots`、`pnpm record` 会自己启动并关闭 Storybook，`pnpm shots:admin`、`pnpm record:admin` 会自己启动并关闭 Admin 的 Vite（3199 端口），`pnpm check`、构建都会正常结束，不受此限制。
 
 ## Agent Temporary Files
 
@@ -131,8 +132,8 @@ agent 运行中产生的临时文件（截图基线、生成的 CSS、比对图�
 
 - 集成分支是 `main`：feature 从 `origin/main` 开，PR 合回 `main`。
 - 不写 devlog。
-- 界面截图：组件用 `pnpm shots`，改前基线与逐像素比对按 [verification.md](agent-doc/verification.md#像素比对重构必须做)。Admin 模板还没有截图脚本，第一次需要时按 skill 新建，并登记到这里。
-- 交互录屏：组件用 `pnpm record`，场景写在 `apps/storybook/scenarios/`（做法见 [verification.md](agent-doc/verification.md#pnpm-record)）。Admin 模板还没有录屏场景。
+- 界面截图：组件用 `pnpm shots`，改前基线与逐像素比对按 [verification.md](agent-doc/verification.md#像素比对重构必须做)。Admin 模板用 `KOI_SHOTS_LABEL=before pnpm shots:admin <场景文件>`（动代码前拍）、改完 `KOI_SHOTS_LABEL=after` 再拍，`pnpm shots:admin:compare` 出对比图。
+- 交互录屏：组件用 `pnpm record`，场景写在 `apps/storybook/scenarios/`（做法见 [verification.md](agent-doc/verification.md#pnpm-record)）。Admin 模板用 `pnpm record:admin`，场景写在 `apps/admin/scenarios/`（`only: 'record'` 只录不截）。
 
 ## Design Invariants
 

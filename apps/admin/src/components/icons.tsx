@@ -6,6 +6,7 @@ import download from '@iconify-icons/fa7-solid/download';
 import eye from '@iconify-icons/fa7-solid/eye';
 import gaugeHigh from '@iconify-icons/fa7-solid/gauge-high';
 import gripLines from '@iconify-icons/fa7-solid/grip-lines';
+import magnifyingGlass from '@iconify-icons/fa7-solid/magnifying-glass';
 import moon from '@iconify-icons/fa7-solid/moon';
 import pen from '@iconify-icons/fa7-solid/pen';
 import plus from '@iconify-icons/fa7-solid/plus';
@@ -35,6 +36,7 @@ export const MenuIcon = icon(bars);
 export const PanelLeftIcon = icon(tableColumns);
 // Horizontal bars: the nav layout switch's "put the navigation in a row" glyph.
 export const RowsIcon = icon(gripLines);
+export const SearchIcon = icon(magnifyingGlass);
 export const TrashIcon = icon(trashCan);
 export const EyeIcon = icon(eye);
 export const ArrowRightIcon = icon(arrowRight);

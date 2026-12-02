@@ -22,6 +22,10 @@ pnpm dev:admin:status # is this checkout's server running? (0 + URL and log path
 pnpm check            # static checks + typecheck (includes this app)
 pnpm --filter admin build
 
+pnpm shots:admin [scenario…]            # light + dark screenshots of scenarios/*.mjs into .temp/admin-shots/<KOI_SHOTS_LABEL>/
+pnpm shots:admin:compare before after   # the two labels side by side, into .temp/admin-shots/compare/
+pnpm record:admin [scenario…]           # the same scenarios as videos, into .temp/admin-recordings/
+
 pnpm dev:admin:electron                 # Electron window on the running dev server (start pnpm dev:admin first)
 pnpm --filter admin electron:preview    # vite build, then Electron on the built app (served as app://admin/)
 ```
@@ -36,7 +40,8 @@ Nothing is sent to a server. On `settings`, the nickname and email go into the s
 
 - **App shell** (`src/components/app-shell/`): two desktop navigation layouts — a collapsible sidebar, or a horizontal bar under the topbar — both persisted, with a sticky header, breadcrumb, user menu, light/dark toggle and a responsive drawer below 768px.
 - **Routes** (`src/routes/`): `login`, `_authed` (guard + shell) → `dashboard`, `orders` (filters, paging, CRUD and CSV import/export; URL state via `validateSearch`), `settings` (validation + submit), `assistant-settings` (a long sectioned form, below), `integration-settings` (MapEditor and SetEditor on a plain page state form), `$.tsx` 404.
-- **Navigation config** (`src/nav.ts`): single source for both desktop layouts — `NAV_GROUPS` is a two-level tree whose first level *is* the category (概览 / 业务 / 智能助手 / 账户), each group expanding into its pages in place (sidebar, drawer) or in a `Menu` flyout (horizontal bar, collapsed rail). Page titles still come from each route's `staticData.title` (breadcrumb + `document.title`).
+- **Page search** (`components/app-shell/PageSearch.tsx`): the topbar's search button or ⌘K / Ctrl+K opens Koi's `CommandPalette` over every page in the navigation. Each page can list `keywords` in `src/nav.ts`; [fuse.js](https://www.fusejs.io/) ranks the pages with the title weighted above the keywords (`src/lib/page-search.ts`). The page list is the one place an i18n build swaps in translated titles and keywords (see `agent-doc/admin.md`).
+- **Navigation config** (`src/nav.ts`): single source for both desktop layouts and the page search — `NAV_GROUPS` is a two-level tree whose first level *is* the category (概览 / 业务 / 智能助手 / 账户), each group expanding into its pages in place (sidebar, drawer) or in a `Menu` flyout (horizontal bar, collapsed rail). Page titles still come from each route's `staticData.title` (breadcrumb + `document.title`).
 - **Theming**: `theme-init.js` inlined into `<head>` by `vite.config.ts` (`transformIndexHtml`) — no flash of the wrong theme. The toggle calls `koiSetTheme`, exactly like any Koi consumer.
 - **Sectioned forms** (`src/components/sectioned-form/`): `SectionedForm` + `FormSection` + `FormField` for long react-hook-form forms: sticky section list with scrollspy (a dropdown in narrow containers), a sticky action bar that counts unsaved fields, lists them by name (never their values, so a changed API key stays hidden) and jumps to each one, and a save flow that keeps edits on failure and rebases on the server's copy on success. Example: `routes/_authed.assistant-settings.tsx`.
 - **Business pieces built here, not in the library**: sidebar nav, breadcrumbs, user menu (Base UI `Menu` directly), admin icons. See `agent-doc/admin.md` for what should move into `@tuuject/koi-react` once specced (Menu, NavMenu, Breadcrumb). Tables come from the library (`@tuuject/koi-react/data-table`, plus the `@tuuject/koi-react/table` parts where row selection is needed).

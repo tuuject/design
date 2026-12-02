@@ -18,6 +18,11 @@ body,
   /* Makes 100cqw below the viewport width without a classic scrollbar (100vw includes it). The overlay reports
      its area against the whole window, but the rows that step aside end where the scrollbar begins. */
   container-type: inline-size;
+  /* The containment above stops <body>'s overflow from reaching the viewport, and a modal's scroll lock (Base UI
+     hides the overflow of whichever of <html> / <body> carries the viewport's) would then land on <body>: at
+     height 100% it clips the page to one screen and the page jumps to the top. An overflow of its own makes <html>
+     the one the lock hides; <html>'s overflow still reaches the viewport, so the page scrolls as before. */
+  overflow: auto;
   --app-safe-top: env(safe-area-inset-top, 0px);
   --app-safe-right: env(safe-area-inset-right, 0px);
   --app-safe-bottom: env(safe-area-inset-bottom, 0px);

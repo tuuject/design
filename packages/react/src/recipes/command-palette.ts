@@ -126,11 +126,11 @@ export const commandPalette = defineSlotRecipe({
     group: {
       display: 'flex',
       flexDirection: 'column',
-      gap: '2',
       '& + &': { mt: '2' },
     },
     groupLabel: {
       px: '2',
+      mb: '2',
       textStyle: 'small',
       color: 'text-muted',
       userSelect: 'none',
@@ -145,7 +145,6 @@ export const commandPalette = defineSlotRecipe({
       height: 'fit-content',
       pe: '4',
       borderRadius: 'lg',
-      bg: 'surface-muted',
       color: 'text',
       textDecoration: 'none',
       cursor: 'pointer',
@@ -154,7 +153,7 @@ export const commandPalette = defineSlotRecipe({
       // The list's scroll padding already keeps a row clear of the edge; a margin here would add to it.
       transitionProperty: 'background-color, color',
       transitionDuration: 'fast',
-      [`&${state.highlighted}:not(${state.disabled})` as const]: { bg: 'action', color: 'on-action' },
+      [`&${state.highlighted}:not(${state.disabled})` as const]: { bg: 'surface-muted' },
       [`&${state.disabled}` as const]: { color: 'text-disabled', cursor: 'not-allowed' },
       // Base UI lets the arrow keys land on a disabled row, so a screen reader can read why it's off. It can't run,
       // so it gets the focus ring rather than the action fill: the highlight stays visible without promising Enter.

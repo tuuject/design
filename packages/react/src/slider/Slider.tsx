@@ -3,6 +3,7 @@ import type { SliderOwnProps } from '@tuuject/koi-core';
 import { cx } from '@tuuject/koi-react/styled-system/css';
 import { slider } from '@tuuject/koi-react/styled-system/recipes';
 import type { ComponentPropsWithRef } from 'react';
+import { filled } from '../slot.js';
 
 export type { SliderCommitDetails } from '@tuuject/koi-core';
 
@@ -54,7 +55,7 @@ export function Slider({
     >
       {head ? (
         <div className={s.head}>
-          {label != null ? <BaseSlider.Label className={s.label}>{label}</BaseSlider.Label> : null}
+          {filled(label) ? <BaseSlider.Label className={s.label}>{label}</BaseSlider.Label> : null}
           {showValue ? (
             <BaseSlider.Value render={<span />} className={s.value}>
               {(formattedValues, values) => (formatValue ? formatValue(values[0]) : formattedValues[0])}

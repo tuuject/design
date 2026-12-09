@@ -43,7 +43,7 @@ export const pageHeader = defineSlotRecipe({
       // Below ~480px of header the title and its actions can't share a row without the title collapsing to a few
       // characters, so the actions take a row of their own. A container query, not a breakpoint: the header is
       // narrower than the viewport inside the form pages' 768px column. koi-web-only: a container breakpoint, not
-      // a component size, and breakpoints aren't tokens yet (plan.md 未决事项).
+      // a component size, and breakpoints aren't tokens yet.
       '@container (max-width: 30rem)': { flexBasis: '100%', marginInlineStart: '0' },
     },
   },

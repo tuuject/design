@@ -15,6 +15,8 @@ export const switchRecipe = defineSlotRecipe({
     // choiceRow's hover rule recolors an unchecked edge; the track has no border, so it does nothing here.
     root: choiceRow.root,
     label: choiceRow.label,
+    // No hover color and no invalid track: under the white thumb, `border-control-hover` drops to 2.6:1 and
+    // `error-control` to 2.9:1 in dark, so a Field error shows only in its message.
     control: {
       position: 'relative',
       flex: 'none',

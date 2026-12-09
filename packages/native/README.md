@@ -1,6 +1,6 @@
 # @tuuject/koi-native
 
-Koi for Expo apps: iOS, Android and Expo web, on **Tamagui** (2.4.x, the line Bilisound's `apps/mobile-next` uses). Expo web renders through Tamagui too; DOM web apps use `@tuuject/koi-react`. Both build on the same `@tuuject/koi-tokens` and `@tuuject/koi-core`.
+Koi for Expo apps: iOS, Android and Expo web, on **Tamagui** (2.4.x, the line Bilisound's mobile app uses). Expo web renders through Tamagui too; DOM web apps use `@tuuject/koi-react`. Both build on the same `@tuuject/koi-tokens` and `@tuuject/koi-core`.
 
 So far it's the Tamagui config; components come next (`agent-doc/plan.md`, Phase 3).
 

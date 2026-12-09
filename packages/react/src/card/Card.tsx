@@ -3,6 +3,7 @@ import { cx } from '@tuuject/koi-react/styled-system/css';
 import { type CardSlot, card } from '@tuuject/koi-react/styled-system/recipes';
 import type { HTMLAttributes } from 'react';
 import type { SlotClassNames } from '../types.js';
+import { filled } from '../slot.js';
 
 export interface CardProps extends CardOwnProps, Omit<HTMLAttributes<HTMLDivElement>, keyof CardOwnProps> {
   classNames?: SlotClassNames<CardSlot>;
@@ -24,15 +25,15 @@ export function Card({
   const s = card({ variant, padding });
   return (
     <div {...rest} className={cx(s.root, className)}>
-      {media ? <div className={cx(s.media, classNames?.media)}>{media}</div> : null}
-      {title || description ? (
+      {filled(media) ? <div className={cx(s.media, classNames?.media)}>{media}</div> : null}
+      {filled(title) || filled(description) ? (
         <div className={cx(s.head, classNames?.head)}>
-          {title ? <h3 className={cx(s.title, classNames?.title)}>{title}</h3> : null}
-          {description ? <p className={cx(s.description, classNames?.description)}>{description}</p> : null}
+          {filled(title) ? <h3 className={cx(s.title, classNames?.title)}>{title}</h3> : null}
+          {filled(description) ? <p className={cx(s.description, classNames?.description)}>{description}</p> : null}
         </div>
       ) : null}
-      {children != null ? <div className={cx(s.body, classNames?.body)}>{children}</div> : null}
-      {footer ? <div className={cx(s.footer, classNames?.footer)}>{footer}</div> : null}
+      {filled(children) ? <div className={cx(s.body, classNames?.body)}>{children}</div> : null}
+      {filled(footer) ? <div className={cx(s.footer, classNames?.footer)}>{footer}</div> : null}
     </div>
   );
 }

@@ -53,6 +53,26 @@
           "react": "recommended"
         }
       }
+    },
+    {
+      "includes": ["apps/admin/src/**", "!apps/admin/src/hooks/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "react": {
+                    "importNames": ["useEffect", "useLayoutEffect"],
+                    "message": "Pages and components don't call effects directly: derive state, use an event handler, or wrap the effect in a named hook under src/hooks/ (useMountEffect)."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   ]
 }

@@ -143,6 +143,8 @@ function createWindow() {
       titleBarOverlay: { height: HEADER_HEIGHT },
     }),
     ...(windows && {
+      // A hidden title bar also means no menu bar (Alt doesn't reveal one) while its accelerators (Ctrl+R, F11)
+      // still work, so neither autoHideMenuBar nor Menu.setApplicationMenu(null) is needed.
       titleBarStyle: 'hidden',
       // The buttons take the overlay's height, so they fill the header's first row edge to edge.
       titleBarOverlay: { ...captionColors(theme), height: HEADER_HEIGHT },

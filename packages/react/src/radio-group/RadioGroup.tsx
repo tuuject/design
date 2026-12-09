@@ -47,6 +47,8 @@ export function RadioGroup({
   return (
     <BaseRadioGroup
       {...rest}
+      // Known limitation: the Field's <label for> then targets this group, which isn't labelable, so clicking the
+      // label does nothing. The group is still named by it.
       id={id ?? f?.id}
       aria-label={label}
       value={value}

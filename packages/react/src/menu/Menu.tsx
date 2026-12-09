@@ -7,6 +7,7 @@ import { type MouseEvent, type ReactNode, useRef } from 'react';
 import { useDirectionAttr } from '../direction.js';
 import { placementOf } from '../placement.js';
 import type { ChangeDetails, SlotClassNames } from '../types.js';
+import { filled } from '../slot.js';
 
 export interface MenuProps extends MenuOwnProps<Event> {
   /** Lands on the panel. */
@@ -68,9 +69,9 @@ export function Menu({
   const row = (item: MenuItemOwnProps<Event>) => {
     const content = (
       <>
-        {item.icon != null && <span className={cx(s.itemIcon, classNames?.itemIcon)}>{item.icon}</span>}
+        {filled(item.icon) && <span className={cx(s.itemIcon, classNames?.itemIcon)}>{item.icon}</span>}
         <span className={cx(s.itemText, classNames?.itemText)}>{item.label}</span>
-        {item.endContent != null && <span className={cx(s.itemEnd, classNames?.itemEnd)}>{item.endContent}</span>}
+        {filled(item.endContent) && <span className={cx(s.itemEnd, classNames?.itemEnd)}>{item.endContent}</span>}
       </>
     );
     const shared = {
@@ -121,9 +122,9 @@ export function Menu({
           className={cx(s.positioner, classNames?.positioner)}
         >
           <BaseMenu.Popup className={cx(s.popup, className)} finalFocus={finalFocus}>
-            {header != null && <div className={cx(s.header, classNames?.header)}>{header}</div>}
+            {filled(header) && <div className={cx(s.header, classNames?.header)}>{header}</div>}
             <div className={cx(s.body, classNames?.body)}>{items.map(entry)}</div>
-            {footer != null && <div className={cx(s.footer, classNames?.footer)}>{footer}</div>}
+            {filled(footer) && <div className={cx(s.footer, classNames?.footer)}>{footer}</div>}
           </BaseMenu.Popup>
         </BaseMenu.Positioner>
       </BaseMenu.Portal>

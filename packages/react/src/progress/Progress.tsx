@@ -4,6 +4,7 @@ import { cx } from '@tuuject/koi-react/styled-system/css';
 import { progress } from '@tuuject/koi-react/styled-system/recipes';
 import type { ComponentPropsWithRef } from 'react';
 import { useStrings } from '../strings.js';
+import { filled } from '../slot.js';
 
 export type { ProgressSize } from '@tuuject/koi-core';
 
@@ -32,7 +33,7 @@ export function Progress({ value, max, label, showValue, size = 'md', className,
     >
       {label || shownValue ? (
         <div className={s.head}>
-          {label ? <BaseProgress.Label className={s.label}>{label}</BaseProgress.Label> : null}
+          {filled(label) ? <BaseProgress.Label className={s.label}>{label}</BaseProgress.Label> : null}
           {shownValue ? <span className={s.value}>{Math.round(pct)}%</span> : null}
         </div>
       ) : null}

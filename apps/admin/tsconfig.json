@@ -2,6 +2,8 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["ES2024", "DOM", "DOM.Iterable"],
+    // Electron runs electron/*.ts through Node's type stripping, which only handles erasable syntax (no enum).
+    "erasableSyntaxOnly": true,
     "paths": { "@tuuject/koi-react/styled-system/*": ["../../packages/react/styled-system/*"] }
   },
   "include": ["src", "electron", "vite.config.ts"]

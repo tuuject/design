@@ -10,8 +10,10 @@ pnpm shots         # screenshots of every story, light + dark
 pnpm check         # contrast, raw-color / raw-size / headless / core checks, typecheck
 ```
 
-- Working with an AI agent: start with `AGENTS.md`; topic docs and the plan are in `agent-doc/`.
+- Working with an AI agent: start with `AGENTS.md`.
+- Plan and open decisions, plus guides for native, publishing, consuming Koi and the Admin template: `agent-doc/`.
 - Design spec: `docs/spec/README.md` and `docs/spec/components/`.
+- Agent skill for designing with Koi: `.agents/skills/koi-design/`. Other projects install it from this path, so keep it there.
 - Previous implementation, for reference: `reference/legacy-web/example.html`.
 
 ## Use Koi in an app

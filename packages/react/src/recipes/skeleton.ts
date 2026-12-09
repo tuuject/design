@@ -5,6 +5,7 @@ import { defineRecipe } from '@pandacss/dev/define';
 export const skeleton = defineRecipe({
   className: 'koi-skeleton',
   base: {
+    // Not `bg`: Panda turns it into the `background` shorthand, which would reset the gradient if sorted after it.
     backgroundColor: 'skeleton',
     backgroundImage: 'linear-gradient(100deg, transparent 40%, token(colors.skeleton-highlight) 50%, transparent 60%)',
     // Painted against the viewport, so every skeleton on the page sweeps as one band whatever its size.

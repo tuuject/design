@@ -11,6 +11,7 @@ import { CloseIcon } from '../icons.js';
 import { ShapeProvider } from '../shape.js';
 import { useStrings } from '../strings.js';
 import type { SlotClassNames } from '../types.js';
+import { filled } from '../slot.js';
 
 export interface DialogProps extends DialogOwnProps {
   className?: string;
@@ -21,7 +22,8 @@ export interface DialogProps extends DialogOwnProps {
 /**
  * Modal dialog. Base UI handles the portal, focus trap, Esc, outside click, scroll lock and focus return.
  * AlertDialog differs from Dialog only in its Root (role, forced modal, no pointer dismissal); every other
- * part is the same component, so both variants share the parts and the recipe below.
+ * part is the same component, so both variants share the parts and the recipe below. Hence one Dialog with a
+ * `role` prop rather than a separate AlertDialog export: legacy and the spec already had `role`, and both look alike.
  */
 export function Dialog({
   open,
@@ -65,13 +67,13 @@ export function Dialog({
       <BaseDialog.Backdrop className={cx(s.backdrop, classNames?.backdrop)} />
       <BaseDialog.Viewport dir={dir} className={cx(s.viewport, classNames?.viewport)} onMouseDown={keepFocus}>
         <BaseDialog.Popup className={cx(s.popup, className)} initialFocus={initialFocus}>
-          {title != null && <BaseDialog.Title className={cx(s.title, classNames?.title)}>{title}</BaseDialog.Title>}
+          {filled(title) && <BaseDialog.Title className={cx(s.title, classNames?.title)}>{title}</BaseDialog.Title>}
           {description != null && (
             <BaseDialog.Description className={cx(s.description, classNames?.description)}>
               {description}
             </BaseDialog.Description>
           )}
-          {children != null && <div className={cx(s.body, classNames?.body)}>{children}</div>}
+          {filled(children) && <div className={cx(s.body, classNames?.body)}>{children}</div>}
           {footer != null && (
             <ShapeProvider shape="rounded">
               <div ref={footerRef} className={cx(s.footer, classNames?.footer)}>

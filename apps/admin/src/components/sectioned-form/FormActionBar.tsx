@@ -67,7 +67,7 @@ export function FormActionBar({
         // Floating chrome, like a Toast: no border, the shadow lifts it.
         bg: 'surface-glass-tint',
         backdropFilter: 'blur(var(--blurs-float))',
-        boxShadow: 'float',
+        boxShadow: 'float', // koi-allow-shadow: a sticky bar that floats over the form, like a Toast
       })}
     >
       <div

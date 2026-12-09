@@ -4,7 +4,7 @@ export function formatMoney(value: number) {
   return money.format(value);
 }
 
-/** Short date + time, like "Oct 7, 14:30" (docs/spec/README.md: short dates, no zeros padding). */
+/** Short date + time, like "Oct 7, 14:30": Koi writes dates short, with no zero padding. */
 export function formatDateTime(ts: number) {
   const d = new Date(ts);
   const hh = String(d.getHours()).padStart(2, '0');

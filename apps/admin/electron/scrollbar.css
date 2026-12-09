@@ -4,7 +4,8 @@
  * grabbing it there would close the window. Only a styled scrollbar can start its track lower, so the window's
  * scrollbars take Koi's look (a pill thumb in the control-edge color) and the document's track starts below the
  * title-bar strip. Overlay scrollbars would avoid the overlap too, but Chromium only enables them from the
- * launch command line, which an app's main script can no longer change.
+ * launch command line, which an app's main script can no longer change. Making <main> the scroll container instead
+ * would change sticky positioning, --app-header-offset and the sectioned form's scrollspy, in the browser too.
  */
 ::-webkit-scrollbar {
   width: var(--spacing-3);

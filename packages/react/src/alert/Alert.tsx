@@ -5,6 +5,7 @@ import type { HTMLAttributes } from 'react';
 import { CloseIcon, ErrorIcon, InfoIcon, WarningIcon } from '../icons.js';
 import { useStrings } from '../strings.js';
 import type { SlotClassNames } from '../types.js';
+import { filled } from '../slot.js';
 
 export type { AlertTone } from '@tuuject/koi-core';
 
@@ -35,11 +36,11 @@ export function Alert({
   const shownIcon = icon !== undefined ? icon : <Icon />;
   return (
     <div role={tone === 'info' ? 'status' : 'alert'} {...rest} className={cx(s.root, className)}>
-      {shownIcon ? <span className={cx(s.icon, classNames?.icon)}>{shownIcon}</span> : null}
+      {filled(shownIcon) ? <span className={cx(s.icon, classNames?.icon)}>{shownIcon}</span> : null}
       <div className={cx(s.content, classNames?.content)}>
-        {title ? <p className={cx(s.title, classNames?.title)}>{title}</p> : null}
-        {children ? <div className={cx(s.body, classNames?.body)}>{children}</div> : null}
-        {action ? <div className={cx(s.action, classNames?.action)}>{action}</div> : null}
+        {filled(title) ? <p className={cx(s.title, classNames?.title)}>{title}</p> : null}
+        {filled(children) ? <div className={cx(s.body, classNames?.body)}>{children}</div> : null}
+        {filled(action) ? <div className={cx(s.action, classNames?.action)}>{action}</div> : null}
       </div>
       {onClose ? (
         <button

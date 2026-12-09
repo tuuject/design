@@ -1,4 +1,4 @@
-// Keeps @tuuject/koi-core platform-neutral and the platforms built on it (agent-doc/core.md):
+// Keeps @tuuject/koi-core platform-neutral and the platforms built on it (why: packages/core/src/index.ts):
 // 1. packages/core imports nothing but types from 'react' and its own files.
 // 2. packages/core names no platform type. Its tsconfig has no DOM lib, but @types/react declares empty
 //    stand-ins for Event, HTMLElement and the like, so those would still compile without this check.
@@ -14,7 +14,7 @@ const walk = (d, out = []) => {
   }
   return out;
 };
-const code = (line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && !/koi-allow-core/.test(line);
+const code = (line) => !/^\s*(\/\/|\*|\/\*)/.test(line) && !/koi-allow-core:\s*\S/.test(line);
 
 let bad = 0;
 const report = (f, i, msg) => {
@@ -74,7 +74,7 @@ for (const f of webFiles) {
 
 console.log(
   bad
-    ? `\n${bad} core problem(s). See agent-doc/core.md. Add "// koi-allow-core" to a line only with a reason.`
+    ? `\n${bad} core problem(s). Exempt a line with "// koi-allow-core: <why>".`
     : `Core is platform-neutral (${coreFiles.length} files); all ${webFiles.length} web component files build on it.`,
 );
 process.exit(bad ? 1 : 0);

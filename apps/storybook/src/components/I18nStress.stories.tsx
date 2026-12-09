@@ -31,7 +31,7 @@ import { css } from '@tuuject/koi-react/styled-system/css';
 import type { Meta, StoryObj } from '@storybook/react-vite';
 import { useState } from 'react';
 
-// Long-text and RTL stress test (docs/spec/README.md, "Direction and text expansion"). Real German copy expands
+// Long-text and RTL stress test: every page has to work right to left and with copy 40% longer. Real German expands
 // far past Chinese, and Arabic runs the whole page right to left; both are shown at desktop, tablet and phone
 // container widths with the components whose layout is most likely to break. German also needs `lang="de"` for
 // hyphenation, which is why each screen sets its own `lang` (the direction comes from the toolbar's provider).

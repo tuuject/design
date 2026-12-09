@@ -19,6 +19,7 @@ export function useModShortcut(key: string, onPress: () => void) {
   useMountEffect(() => {
     const letter = key.toLowerCase();
     const onKeyDown = (event: KeyboardEvent) => {
+      // One modifier per platform, never both: on a Mac, Ctrl+K in a text field deletes to the end of the line.
       const mod = IS_APPLE ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey;
       // On a non-Latin layout (Cyrillic, Greek) `key` is that layout's letter; the physical key still says KeyK.
       const hit =

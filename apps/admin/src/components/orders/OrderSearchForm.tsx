@@ -67,7 +67,10 @@ interface OrderSearchFormProps {
   onReset: () => void;
 }
 
-/** RuoYi-style filter bar: the draft only reaches the URL on submit. */
+/**
+ * RuoYi-style filter bar: the draft only reaches the URL on submit. Not live: a query per keystroke is no use in an
+ * admin list, and switching filters mid-word interrupted the typing.
+ */
 export function OrderSearchForm({ value, onSearch, onReset }: OrderSearchFormProps) {
   const [draft, setDraft] = useState(value);
   // Below md the whole form folds under its title: collapsed by default, and the desktop form is always open.

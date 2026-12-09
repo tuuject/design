@@ -11,7 +11,7 @@ export type ButtonShape = 'pill' | 'rounded';
 export interface ButtonOwnProps {
   /** What the action means. Default primary. */
   color?: ButtonColor;
-  /** How loud it is. Default solid. One solid button per group. */
+  /** How loud it is. Default solid. */
   variant?: ButtonVariant;
   /** control-sm 28 / control-md 36 / control-lg 44. Default md. */
   size?: ControlSize;

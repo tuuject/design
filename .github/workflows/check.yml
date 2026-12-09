@@ -1,0 +1,24 @@
+# The rules agents and humans used to read in AGENTS.md now live in `pnpm check` (static checks, unit tests,
+# typecheck, Biome). Running it here makes them binding for every push and pull request, not just a habit.
+name: check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # check-commits reads origin/main..HEAD, which a shallow clone doesn't have.
+          fetch-depth: 0
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check

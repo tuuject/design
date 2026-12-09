@@ -29,7 +29,7 @@ for (const f of files) {
   readFileSync(f, 'utf8')
     .split('\n')
     .forEach((line, i) => {
-      if (/koi-web-only/.test(line) || /^\s*(\/\/|\*|\/\*)/.test(line)) {
+      if (/koi-web-only:\s*\S/.test(line) || /^\s*(\/\/|\*|\/\*)/.test(line)) {
         return;
       }
       const code = line.replace(/\s\/\/.*$/, '');

@@ -9,7 +9,7 @@
 //
 // Usage: pnpm rtl-check            (starts its own Storybook on port 6199, like pnpm shots)
 //        pnpm rtl-check --watch    (keeps the browser open on the last failure: not implemented, reserved)
-// Docs: agent-doc/verification.md
+
 import { spawn } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';

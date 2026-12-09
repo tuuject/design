@@ -21,7 +21,8 @@ body,
   /* The containment above stops <body>'s overflow from reaching the viewport, and a modal's scroll lock (Base UI
      hides the overflow of whichever of <html> / <body> carries the viewport's) would then land on <body>: at
      height 100% it clips the page to one screen and the page jumps to the top. An overflow of its own makes <html>
-     the one the lock hides; <html>'s overflow still reaches the viewport, so the page scrolls as before. */
+     the one the lock hides; <html>'s overflow still reaches the viewport, so the page scrolls as before.
+     Dropping container-type would fix the jump too, but would lose 100cqw. */
   overflow: auto;
   --app-safe-top: env(safe-area-inset-top, 0px);
   --app-safe-right: env(safe-area-inset-right, 0px);

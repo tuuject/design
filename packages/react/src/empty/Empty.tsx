@@ -1,12 +1,9 @@
 import type { EmptyOwnProps } from '@tuuject/koi-core';
 import { cx } from '@tuuject/koi-react/styled-system/css';
 import { type EmptySlot, empty } from '@tuuject/koi-react/styled-system/recipes';
-import type { HTMLAttributes, ReactNode } from 'react';
+import type { HTMLAttributes } from 'react';
 import type { SlotClassNames } from '../types.js';
-
-// React renders nothing for these, so the slot doesn't either: `action={canCreate && <Button />}` adds no gap.
-// A 0 is real content and keeps its slot.
-const filled = (node: ReactNode) => node != null && typeof node !== 'boolean' && node !== '';
+import { filled } from '../slot.js';
 
 export interface EmptyProps extends EmptyOwnProps, Omit<HTMLAttributes<HTMLDivElement>, keyof EmptyOwnProps> {
   classNames?: SlotClassNames<EmptySlot>;

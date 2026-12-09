@@ -12,7 +12,8 @@ export interface EmptyOwnProps {
   /** A call to action under the copy, e.g. a Button. */
   action?: ReactNode;
   /**
-   * 'plain' drops the block padding and keeps the title in the muted body style, for a table's empty row.
+   * 'plain' drops all of its own padding (the table cell already has its own) and keeps the title in the muted body
+   * style, for a table's empty row.
    * Default 'default', the page-level state.
    */
   variant?: 'default' | 'plain';

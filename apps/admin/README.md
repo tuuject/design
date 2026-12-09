@@ -34,7 +34,7 @@ The Electron shell (`electron/main.ts`) hides the title bar and keeps only the w
 
 Demo account: `admin` / `123456`. All data is mock (`src/mock/api.ts`), generated deterministically so screenshots are stable.
 
-Nothing is sent to a server. On `settings`, the nickname and email go into the signed-in session and survive a reload; the other fields reset when you leave the page. `assistant-settings` keeps its saves in mock memory until a reload, and its 「模拟保存失败」 switch makes saves fail so you can walk the failure path. `integration-settings` is page state and resets when you leave the page. These notes live here rather than on the pages: page copy only helps the user act.
+Nothing is sent to a server. On `settings`, the nickname and email go into the signed-in session and survive a reload; the other fields reset when you leave the page. `assistant-settings` keeps its saves in mock memory until a reload, and its 「模拟保存失败」 switch makes saves fail so you can walk the failure path. `integration-settings` is page state and resets when you leave the page. These notes live here rather than on the pages: page copy only helps the user act (see the koi-design skill, Page text).
 
 ## What's inside
 

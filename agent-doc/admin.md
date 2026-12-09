@@ -4,7 +4,7 @@
 
 ## 约定
 
-- **页面上只留帮用户操作的文字**：`description` 只在标题说不清时用一行说「这是做什么的」，Field 的 `help` 只写填这一项要知道的（范围、单位、去向）。演示行为（不连服务器、刷新后还原、「模拟保存失败」）和组件示范要点写进 `apps/admin/README.md`，不写在页面上。
+- **页面上只留帮用户操作的文字**（koi-design 的 Page text 规则）：`description` 只在标题说不清时用一行说「这是做什么的」，Field 的 `help` 只写填这一项要知道的（范围、单位、去向）。演示行为（不连服务器、刷新后还原、「模拟保存失败」）和组件示范要点写进 `apps/admin/README.md`，不写在页面上。
 - **只用一次的样式直接内联**在 JSX 的 `css({ … })` 里；同一文件用到两次以上才放进顶部的 `const s = { … }`。
 - **`routeTree.gen.ts` 入库**（TanStack Router 官方建议，它是运行时代码）：改路由时连它的 diff 一起提交，不手改。所以 typecheck 只跑 `tsc`：加了路由没跑过 dev，旧 tree 会让 `createFileRoute` 报错，不会悄悄过期。
 - **表格行内操作是 rounded，不是 pill**：曾为「一个 surface 一种形状」统一成 pill，在行里显得太散，改回（规则在 `docs/spec/components/Table.md`）。

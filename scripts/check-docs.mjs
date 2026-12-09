@@ -46,7 +46,7 @@ const PNPM_BUILTIN = new Set([
   'test',
   'version',
 ]);
-// A doc inside a package may name its files relative to that package (`scripts/build.mjs` in tokens.md), and
+// A doc inside a package may name its files relative to that package (`scripts/build.mjs` for packages/tokens), and
 // generated output (`styled-system/`, `dist/`) only exists after a build.
 const WORKSPACES = [
   '',

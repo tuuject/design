@@ -1,4 +1,4 @@
-// Motion values live in the brand book (docs/spec/README.md, "Motion") but not yet in tokens.json.
+// Motion values aren't in tokens.json yet, so this file is their source; native has to match it.
 // TODO: move them into src/tokens.json and the design-system artifact, then delete this file.
 export const motion = {
   easings: { spring: 'cubic-bezier(.47,1.64,.41,.8)', out: 'cubic-bezier(0, 0, .2, 1)' },

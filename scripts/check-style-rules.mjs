@@ -1,5 +1,5 @@
 // Fails when component styles or copy break one of Koi's design invariants that a regex can see. Each rule used to be
-// prose in AGENTS.md / docs/spec/README.md; the allow-comment of a rule exempts one line and should say why.
+// prose in the agent docs; the allow-comment of a rule exempts one line and should say why.
 // Usage: node scripts/check-style-rules.mjs [dir…]   (default: packages/react/src apps/admin/src)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { basename, join, normalize } from 'node:path';

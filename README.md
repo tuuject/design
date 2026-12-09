@@ -11,7 +11,7 @@ pnpm check         # contrast, raw-color / raw-size / headless / core checks, ty
 ```
 
 - Working with an AI agent: start with `AGENTS.md`; topic docs are in `agent-doc/`.
-- Design spec: `docs/spec/README.md` and `docs/spec/components/`.
+- Design spec: `docs/spec/components/`.
 - Previous implementation, for reference: `reference/legacy-web/example.html`.
 
 ## Use Koi in an app

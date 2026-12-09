@@ -1,7 +1,8 @@
 // Fails if a component styles something with a physical inline-direction property where a logical one exists. Koi
 // supports RTL, and a physical `left`/`pr`/`textAlign: 'right'` silently points the wrong way there while the same
 // declaration written as `insetInlineStart`/`pe`/`textAlign: 'start'` follows the reading direction for free.
-// Why, and the two cases that stay physical: agent-doc/web-components.md ("Direction"), docs/spec/README.md.
+// Transforms, gradients and measured offsets can't be logical: they get a `:dir(rtl)` variant, never a language check
+// in JavaScript.
 //
 // A line that genuinely has to be physical keeps its declaration with a `// koi-physical: <reason>` comment either on
 // that line or on a comment line of its own directly above it (the measured left offset of Base UI's tab indicator,

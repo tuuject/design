@@ -74,4 +74,3 @@ This is a Vite app, not a component you add to an existing bundler setup. Tailwi
 3. **`tsconfig.json`** stands on its own: no `extends: "../../tsconfig.base.json"`, no `paths` into `packages/react/styled-system`. Package imports resolve through `@tuuject/koi-react`'s exports.
 4. **`package.json`** renames the package, replaces the workspace deps with published versions (`@tuuject/koi-react`, `@tuuject/koi-tokens`) and adds `@pandacss/dev` as a dev dependency. Then replace `src/mock/api.ts`, the demo account and the mock data with your own API.
 
-The full checklist, local tarball workflow before the packages are on npm, theme / i18n caveats and the Tailwind / Rsbuild migration boundary are in [`agent-doc/consuming-koi.md`](../../agent-doc/consuming-koi.md).

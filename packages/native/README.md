@@ -18,5 +18,3 @@ declare module '@tamagui/core' { interface TamaguiCustomConfig extends KoiConfig
 - **Font**: one font whose keys are Koi's text styles: `fontSize="$body"`, with the same key for `lineHeight` and `fontWeight`. Koi's system stack on the web, the system font on iOS / Android; `fontFamily` names another (ChillRoundF needs a full font file loaded natively).
 - **Not chosen here**: the animation driver (react-native, reanimated or CSS) and media queries. The app passes `animations`.
 - Every value comes from tokens.json through `@tuuject/koi-tokens` (`createColors`, `dimensions`, `native`). Change it there, not in `src/config.ts`.
-
-How to write a native component, what maps to what in Tamagui, and what the web does that native needs another answer for: [`agent-doc/native.md`](../../agent-doc/native.md).

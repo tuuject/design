@@ -12,4 +12,3 @@ Koi 是一个设计系统：`packages/tokens/src/tokens.json` 是所有数值和
   - 3：端口被另一个 checkout 占着，页面不是本分支的代码；不准 kill，停下来告诉用户。
   - 1：自己后台启动，用完 kill。
 - 临时文件（截图、日志、脚本）放仓库根的 `.temp/`。
-- native、发布、在别的仓库消费 Koi：[agent-doc/native.md](agent-doc/native.md)、[agent-doc/publishing.md](agent-doc/publishing.md)、[agent-doc/consuming-koi.md](agent-doc/consuming-koi.md)。

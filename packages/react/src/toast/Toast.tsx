@@ -14,6 +14,7 @@ import { useDirectionAttr } from '../direction.js';
 import { CloseIcon, ErrorIcon, InfoIcon, SuccessIcon, WarningIcon } from '../icons.js';
 import { useStrings } from '../strings.js';
 import type { SlotClassNames } from '../types.js';
+import { filled } from '../slot.js';
 
 export type { ToastOptions, ToastTone } from '@tuuject/koi-core';
 
@@ -52,10 +53,10 @@ export function Toast({
         <Icon />
       </span>
       <div className={cx(s.content, classNames?.content)}>
-        {title ? <p className={cx(s.title, classNames?.title)}>{title}</p> : null}
-        {description ? <p className={cx(s.description, classNames?.description)}>{description}</p> : null}
+        {filled(title) ? <p className={cx(s.title, classNames?.title)}>{title}</p> : null}
+        {filled(description) ? <p className={cx(s.description, classNames?.description)}>{description}</p> : null}
       </div>
-      {action ? <div className={cx(s.action, classNames?.action)}>{action}</div> : null}
+      {filled(action) ? <div className={cx(s.action, classNames?.action)}>{action}</div> : null}
       {onClose ? (
         <button
           type="button"

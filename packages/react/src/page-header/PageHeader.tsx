@@ -3,6 +3,7 @@ import { cx } from '@tuuject/koi-react/styled-system/css';
 import { type PageHeaderSlot, pageHeader } from '@tuuject/koi-react/styled-system/recipes';
 import type { ComponentPropsWithRef } from 'react';
 import type { SlotClassNames } from '../types.js';
+import { filled } from '../slot.js';
 
 export interface PageHeaderProps
   extends PageHeaderOwnProps,
@@ -21,11 +22,11 @@ export function PageHeader({ title, description, actions, info, className, class
       <div className={cx(s.main, classNames?.main)}>
         <div className={cx(s.titleRow, classNames?.titleRow)}>
           <h1 className={cx(s.title, classNames?.title)}>{title}</h1>
-          {info != null ? <span className={cx(s.info, classNames?.info)}>{info}</span> : null}
+          {filled(info) ? <span className={cx(s.info, classNames?.info)}>{info}</span> : null}
         </div>
-        {description != null ? <p className={cx(s.description, classNames?.description)}>{description}</p> : null}
+        {filled(description) ? <p className={cx(s.description, classNames?.description)}>{description}</p> : null}
       </div>
-      {actions != null ? <div className={cx(s.actions, classNames?.actions)}>{actions}</div> : null}
+      {filled(actions) ? <div className={cx(s.actions, classNames?.actions)}>{actions}</div> : null}
     </header>
   );
 }

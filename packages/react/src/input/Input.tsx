@@ -4,6 +4,7 @@ import { cx } from '@tuuject/koi-react/styled-system/css';
 import { input } from '@tuuject/koi-react/styled-system/recipes';
 import { type ComponentPropsWithRef, useContext } from 'react';
 import { KoiFieldContext } from '../field/context.js';
+import { filled } from '../slot.js';
 
 export interface InputProps extends InputOwnProps, Omit<ComponentPropsWithRef<'input'>, keyof InputOwnProps> {}
 
@@ -26,7 +27,7 @@ export function Input({
   const s = input({ size });
   return (
     <span className={cx(s.root, className)}>
-      {iconStart ? <span className={s.icon}>{iconStart}</span> : null}
+      {filled(iconStart) ? <span className={s.icon}>{iconStart}</span> : null}
       <BaseInput
         {...(rest as BaseInput.Props)}
         id={id ?? f?.id}
@@ -36,7 +37,7 @@ export function Input({
         aria-invalid={invalid && !disabled ? true : rest['aria-invalid']}
         className={s.el}
       />
-      {iconEnd ? <span className={s.icon}>{iconEnd}</span> : null}
+      {filled(iconEnd) ? <span className={s.icon}>{iconEnd}</span> : null}
     </span>
   );
 }

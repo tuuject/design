@@ -8,6 +8,7 @@ import { ErrorIcon } from '../icons.js';
 import { useStrings } from '../strings.js';
 import type { SlotClassNames } from '../types.js';
 import { KoiFieldContext } from './context.js';
+import { filled } from '../slot.js';
 
 export interface FieldProps extends FieldOwnProps, Omit<HTMLAttributes<HTMLDivElement>, keyof FieldOwnProps | 'id'> {
   /** The control's id (the label points at it). Generated when omitted. */
@@ -60,7 +61,9 @@ export function Field({
             <span>{error}</span>
           </BaseField.Error>
         ) : null}
-        {help ? <BaseField.Description className={cx(s.help, classNames?.help)}>{help}</BaseField.Description> : null}
+        {filled(help) ? (
+          <BaseField.Description className={cx(s.help, classNames?.help)}>{help}</BaseField.Description>
+        ) : null}
       </BaseField.Root>
     </KoiFieldContext.Provider>
   );

@@ -12,6 +12,7 @@ import {
   TableHeaderCell,
   TableRow,
 } from './Table.js';
+import { filled } from '../slot.js';
 
 export type { DataTableColumn } from '@tuuject/koi-core';
 
@@ -39,7 +40,7 @@ export function DataTable<T>({
   const s = table();
   return (
     <Table {...rest} aria-busy={loading || undefined}>
-      {caption != null ? <TableCaption>{caption}</TableCaption> : null}
+      {filled(caption) ? <TableCaption>{caption}</TableCaption> : null}
       {columns.some((col) => col.width != null) ? (
         <colgroup>
           {columns.map((col) => (

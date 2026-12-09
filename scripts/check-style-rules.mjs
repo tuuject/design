@@ -22,6 +22,8 @@ const SHADOW_OWNERS = {
     'collection-editor.ts',
   ],
 };
+// `{guard ? <Tag …>{node}</Tag>` or `{guard && <Tag …>{node}</Tag>}` on one line: a wrapper that only holds `node`.
+const SLOT_GUARD = /\{\s*([^{}]+?)\s*(?:\?|&&)\s*\(?\s*<([\w.]+)\b[^>]*>\s*\{\s*([A-Za-z_$][\w$.]*)\s*\}\s*<\/\2>/g;
 const SIZE_PROPS = 'width|height|minWidth|maxWidth|minHeight|maxHeight|w|h|minW|maxW|minH|maxH|inlineSize|blockSize';
 
 const RULES = [
@@ -121,6 +123,19 @@ for (const f of files) {
       const owners = SHADOW_OWNERS[m[1]];
       if (owners && !owners.includes(basename(f)) && !/koi-allow-shadow:\s*\S/.test(line)) {
         report(f, i, code, `shadow '${m[1]}' is only for ${owners.join(', ')}; buttons and cards stay flat`);
+      }
+    }
+    // A wrapper that only holds an optional node (`{title ? <p className={s.title}>{title}</p> : null}`): a truthy
+    // guard drops a real `0`, a `!= null` guard renders an empty, spaced slot for `''` or `action={can && <Button />}`.
+    if (normalize(f).startsWith(normalize('packages/react/src')) && !/koi-allow-slot:\s*\S/.test(line)) {
+      for (const m of code.matchAll(SLOT_GUARD)) {
+        const [, guard, , node] = m;
+        if (
+          new RegExp(`(?<![\\w$.])${node.replaceAll('.', '\\.')}(?![\\w$])`).test(guard) &&
+          guard !== `filled(${node})`
+        ) {
+          report(f, i, code, `guard an optional node's wrapper with filled(${node}) from '../slot.js'`);
+        }
       }
     }
   });

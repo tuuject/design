@@ -9,6 +9,7 @@ import { useDirectionAttr } from '../direction.js';
 import { ChevronDownIcon, ChevronRightIcon } from '../icons.js';
 import { useStrings } from '../strings.js';
 import type { ChangeDetails, SlotClassNames } from '../types.js';
+import { filled } from '../slot.js';
 
 export type { NavItem, NavMenuBrand, NavMenuOwnProps, NavSection } from '@tuuject/koi-core';
 
@@ -142,7 +143,7 @@ export function NavMenu({
       <span className={cx(slots.itemLabel, classNames?.itemLabel)}>{item.label}</span>
       {(item.badge != null || chevron !== 'none') && (
         <span className={cx(slots.trailing, classNames?.trailing)}>
-          {item.badge != null && <span className={cx(slots.badge, classNames?.badge)}>{item.badge}</span>}
+          {filled(item.badge) && <span className={cx(slots.badge, classNames?.badge)}>{item.badge}</span>}
           {chevron === 'down' && (
             <span className={cx(slots.chevron, classNames?.chevron)}>
               <ChevronDownIcon size={sizes['icon-sm']} />
@@ -377,7 +378,7 @@ export function NavMenu({
           );
         })}
       </div>
-      {footer != null && <div className={cx(s.footer, classNames?.footer)}>{footer}</div>}
+      {filled(footer) && <div className={cx(s.footer, classNames?.footer)}>{footer}</div>}
     </nav>
   );
 }

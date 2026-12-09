@@ -1,16 +1,12 @@
-// Installs this checkout's Coding Agent skills.
+// Links this checkout's Coding Agent skills for Claude Code.
 //
 // The repository's own skills are committed under .agents/skills/<name>/, the directory Codex and others read.
-// Shared tuuject skills are pinned in package.json's "skills" field; the `skills` CLI installs them into the same
-// directory (gitignored) and records their content hashes in skills-lock.json. Claude Code reads .claude/skills/,
-// so every skill in .agents/skills/ gets a relative link there.
+// Claude Code reads .claude/skills/, so every skill in .agents/skills/ gets a relative link there.
 //
 // As the root postinstall (--postinstall) it skips CI and copies without a .git (source archives), and problems
-// only warn: agent skills must not fail `pnpm install` when GitHub is unreachable.
+// only warn: agent skills must not fail `pnpm install`.
 // `pnpm skills:sync` always runs and exits non-zero on any problem.
-import { spawnSync } from 'node:child_process';
 import { existsSync, lstatSync, mkdirSync, readdirSync, readlinkSync, symlinkSync, unlinkSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { dirname, join, relative, resolve } from 'node:path';
 
 const root = resolve(import.meta.dirname, '..');
@@ -24,28 +20,6 @@ function linkTarget(link) {
     return undefined;
   }
   return resolve(dirname(link), readlinkSync(link));
-}
-
-function syncSharedSkills(problems) {
-  let cli;
-  try {
-    cli = join(dirname(createRequire(import.meta.url).resolve('skills/package.json')), 'bin', 'cli.mjs');
-  } catch {
-    problems.push('the skills CLI is not installed; shared skills were not synced');
-    return;
-  }
-  // --include . limits the sync to package.json's own "skills" field: skills shipped inside npm dependencies are
-  // not installed. Telemetry stays off for an automated hook.
-  const result = spawnSync(
-    process.execPath,
-    [cli, 'experimental_sync', '--yes', '--agent', 'claude-code', '--include', '.'],
-    { cwd: root, stdio: 'inherit', env: { ...process.env, DISABLE_TELEMETRY: '1' } },
-  );
-  if (result.error) {
-    problems.push(`shared skills were not synced: ${result.error.message}`);
-  } else if (result.status !== 0) {
-    problems.push(`shared skills were not synced: skills CLI exited with ${result.status ?? result.signal}`);
-  }
 }
 
 function linkClaudeSkills(problems) {
@@ -92,7 +66,6 @@ if (postinstall && (inCi || !existsSync(join(root, '.git')))) {
   console.log('skills-sync: skipped outside a local git checkout; run `pnpm skills:sync` to install agent skills');
 } else {
   const problems = [];
-  syncSharedSkills(problems);
   linkClaudeSkills(problems);
   for (const problem of problems) {
     console.warn(`skills-sync: ${problem}`);

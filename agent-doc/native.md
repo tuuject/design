@@ -1,6 +1,6 @@
 # Native 组件（`@tuuject/koi-native`）
 
-Expo 应用（iOS、Android、Expo web）用的 Koi，基于 Tamagui。和 `@tuuject/koi-react` 共享 tokens 与 core，**不共享渲染代码**：web 实现只作参考。现在只有 Tamagui config（用法见 `packages/native/README.md`），组件还没开始（[plan.md](plan.md#phase-3react-native)）。第一个消费方是 Bilisound（接入暂缓，计划在 Bilisound 仓库）。
+Expo 应用（iOS、Android、Expo web）用的 Koi，基于 Tamagui。和 `@tuuject/koi-react` 共享 tokens 与 core，**不共享渲染代码**：web 实现只作参考。现在只有 Tamagui config（用法见 `packages/native/README.md`），组件还没开始。第一个消费方是 Bilisound（接入暂缓，计划在 Bilisound 仓库）。
 
 ## Config 的坑
 
@@ -13,7 +13,7 @@ Expo 应用（iOS、Android、Expo web）用的 Koi，基于 Tamagui。和 `@tuu
 2. **props**：core 的 `<Name>OwnProps<GestureResponderEvent>` + Tamagui / RN 的 props。表单接线等 web 专属 props 不搬。导出的类型里不出现 Tamagui 类型：`scripts/check-headless.mjs` 只扫 web，这条靠自觉。
 3. **值**：颜色用主题 key（`$textMuted`），共享尺寸用 token（`$control-md`、`$3`），组件尺寸用 `components.<组件>.<部件>`。不写字面量。文案用 core 的 `strings`；`StringsProvider` 只在 web 包里，native 要覆盖时自己包 context 或用 `createStrings()`。
 4. **行为**：优先用 Tamagui 的 headless 包（switch、checkbox、radio、dialog、select、tooltip、toast 等），自己只管样式；用前先读它的 API。
-5. **验证**：截图和 `@tuuject/koi-react` 对比，加真机检查（[verification.md](verification.md)）。
+5. **验证**：截图和 `@tuuject/koi-react` 对比，加真机检查。
 
 ## web → Tamagui，不直观的部分
 

@@ -31,7 +31,7 @@ export function koiPandaConfig(options: { include: string[]; outdir: string }) {
         recipes,
         slotRecipes,
         // The only breakpoint this repo needs so far (Bilisound switches layouts at md 768). Lives here
-        // until breakpoints move into tokens.json (plan.md 未决事项).
+        // until breakpoints move into tokens.json.
         breakpoints: { md: '768px' },
       },
     },

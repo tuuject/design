@@ -7,7 +7,6 @@ Koi 是一个设计系统：`packages/tokens/src/tokens.json` 是所有数值和
 ## 命令
 
 - `pnpm check`：唯一的门（codegen、对比度、静态检查、单元测试、typecheck、Biome），提交前必须通过，CI 也跑它。改了 tokens、recipe 或 `panda.config.ts` 后先跑 `pnpm codegen`。
-- 视觉改动：`pnpm shots <组件>`，然后**打开 PNG 看**浅色和深色；交互改动用 `pnpm record`；Admin 用 `pnpm shots:admin` / `pnpm record:admin`。做法见 [agent-doc/verification.md](agent-doc/verification.md)。
 - `pnpm dev`（6006）和 `pnpm dev:admin`（3000）不会自己退出，不要裸跑。先跑 `pnpm dev:status` / `pnpm dev:admin:status`：
   - 0：用户自己开着，直接用；**不准 kill 或重启**，改了要重启才生效的配置就请用户重启。
   - 3：端口被另一个 checkout 占着，页面不是本分支的代码；不准 kill，停下来告诉用户。
@@ -36,10 +35,3 @@ Koi 是一个设计系统：`packages/tokens/src/tokens.json` 是所有数值和
 | 加 token、palette | [agent-doc/tokens.md](agent-doc/tokens.md) |
 | Admin 模板的取舍和坑 | [agent-doc/admin.md](agent-doc/admin.md) |
 | native、发布、在别的仓库消费 Koi | [agent-doc/native.md](agent-doc/native.md)、[agent-doc/publishing.md](agent-doc/publishing.md)、[agent-doc/consuming-koi.md](agent-doc/consuming-koi.md) |
-| 未完成的工作 | [agent-doc/plan.md](agent-doc/plan.md) |
-
-## Git
-
-- 按 `tuu-create-feature`：feature 从 `origin/main` 开 worktree，PR 合回 `main`；不写 devlog。重构前后做像素比对（verification.md）。
-- commit 标题是简短的英文祈使句，不加 Conventional Commits 前缀；正文写改了什么、为什么、怎么验证。一个组件一个 commit。
-- 改了 `package.json` 的 `skills` 字段后跑 `pnpm skills:sync`。

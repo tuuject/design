@@ -10,7 +10,7 @@ pnpm shots         # screenshots of every story, light + dark
 pnpm check         # contrast, raw-color / raw-size / headless / core checks, typecheck
 ```
 
-- Working with an AI agent: start with `AGENTS.md`; topic docs and the plan are in `agent-doc/`.
+- Working with an AI agent: start with `AGENTS.md`; topic docs are in `agent-doc/`.
 - Design spec: `docs/spec/README.md` and `docs/spec/components/`.
 - Previous implementation, for reference: `reference/legacy-web/example.html`.
 

@@ -57,5 +57,5 @@ Before presenting a design or diff:
 
 **Look at the rendered result after every visual change**, at desktop full width and phone width, in both themes, and in each language the product ships. Rendered widths can't be worked out from code, and Chinese and English set at very different widths.
 
-- Inside koi-ui: `pnpm check` and `pnpm lint`; components with `pnpm shots <Name>` (also `KOI_PALETTE=rose`, `KOI_DIR=rtl`) and `pnpm rtl-check`; Admin pages with `pnpm shots:admin` / `pnpm record:admin` and a scenario in `apps/admin/scenarios/`. Details: `agent-doc/verification.md`.
+- Inside koi-ui: `pnpm check` and `pnpm lint`; components with `pnpm shots <Name>` (also `KOI_PALETTE=rose`, `KOI_DIR=rtl`) and `pnpm rtl-check`; Admin pages with `pnpm shots:admin` / `pnpm record:admin` and a scenario in `apps/admin/scenarios/`.
 - In a consumer: the app's own typecheck, build, e2e and dev server.

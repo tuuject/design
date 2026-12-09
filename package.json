@@ -41,16 +41,6 @@
     "@biomejs/biome": "^2.5.15",
     "@pandacss/dev": "^2.1.2",
     "@pandacss/preset-base": "^2.1.2",
-    "skills": "1.7.2",
     "typescript": "^7.0.2"
-  },
-  "skills": [
-    {
-      "source": "tuuject/skills",
-      "ref": "v0.4.0",
-      "skills": [
-        "tuu-create-feature"
-      ]
-    }
-  ]
+  }
 }

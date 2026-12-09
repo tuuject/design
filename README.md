@@ -11,7 +11,8 @@ pnpm check         # contrast, raw-color / raw-size / headless / core checks, ty
 ```
 
 - Working with an AI agent: start with `AGENTS.md`.
-- Design spec: `docs/spec/components/`.
+- Plan and open decisions, plus guides for native, publishing, consuming Koi and the Admin template: `agent-doc/`.
+- Design spec: `docs/spec/README.md` and `docs/spec/components/`.
 - Previous implementation, for reference: `reference/legacy-web/example.html`.
 
 ## Use Koi in an app
@@ -34,7 +35,7 @@ export default defineConfig({
 
 Add `@layer reset, base, tokens, recipes, utilities;` to the app's CSS entry and Panda's PostCSS plugin; the full setup is in [`packages/react/README.md`](packages/react/README.md). `designSystem` loads Koi's published preset and build info, so consumers do not add `presets`, import recipes, or scan `node_modules`.
 
-To copy the Admin template (`apps/admin`, Vite + TanStack Router) into another repo, copy its source and give it its own Panda config.
+To copy the Admin template (`apps/admin`, Vite + TanStack Router) into another repo, follow [agent-doc/consuming-koi.md](agent-doc/consuming-koi.md). It covers the four files to rewrite, local tarballs before the packages are on npm, and the Tailwind / Rsbuild / i18n boundaries.
 
 ## Releasing
 
@@ -47,7 +48,7 @@ pnpm publish:packages   # checks versions, builds, publishes in dependency order
 
 `pnpm version:bump` accepts `major`, `minor`, `patch`, or an explicit `x.y.z`; `--push` also pushes the commit and tag. The four `@tuuject` packages always share one version (`pnpm version:check`, part of `pnpm check`).
 
-`@tuuject/koi-tokens`, `@tuuject/koi-core` and `@tuuject/koi-react` publish; `@tuuject/koi-native` stays private until the first native components land. Locally the workspace imports TypeScript sources; `publishConfig` points the published tarballs at `dist`.
+`@tuuject/koi-tokens`, `@tuuject/koi-core` and `@tuuject/koi-react` publish; `@tuuject/koi-native` stays private until the first native components land. Locally the workspace imports TypeScript sources; `publishConfig` points the published tarballs at `dist` (see [agent-doc/publishing.md](agent-doc/publishing.md)).
 
 
 | Package | What |

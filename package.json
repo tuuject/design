@@ -30,7 +30,7 @@
     "rtl-check": "pnpm --filter storybook rtl-check",
     "lint": "biome lint . && biome format .",
     "lint:fix": "biome lint --write --unsafe . && biome format --write .",
-    "check": "pnpm codegen && pnpm contrast && node scripts/check-raw-colors.mjs && node scripts/check-raw-sizes.mjs && node scripts/check-headless.mjs && node scripts/check-core.mjs && node scripts/check-logical-props.mjs && node scripts/check-style-rules.mjs && node scripts/check-structure.mjs && node scripts/check-dots.mjs && node scripts/check-docs.mjs && node scripts/check-versions.mjs && pnpm test && pnpm typecheck && pnpm lint",
+    "check": "pnpm codegen && pnpm contrast && node scripts/check-raw-colors.mjs && node scripts/check-raw-sizes.mjs && node scripts/check-headless.mjs && node scripts/check-core.mjs && node scripts/check-logical-props.mjs && node scripts/check-style-rules.mjs && node scripts/check-structure.mjs && node scripts/check-dots.mjs && node scripts/check-docs.mjs && node scripts/check-commits.mjs && node scripts/check-versions.mjs && pnpm test && pnpm typecheck && pnpm lint",
     "pack:packages": "pnpm build:packages && node scripts/pack-packages.mjs",
     "version:bump": "node scripts/version-bump.mjs",
     "version:check": "node scripts/check-versions.mjs",

@@ -104,6 +104,8 @@ export function PageSearch() {
         filter={false}
         query={query}
         onQueryChange={setQuery}
+        // Rows get no href: onSelect has no event to cancel, so an href row would also follow its real link after
+        // this navigate and reload the whole page.
         onSelect={(item) => {
           const page = PAGES.find((p) => p.to === item.value);
           if (page) {

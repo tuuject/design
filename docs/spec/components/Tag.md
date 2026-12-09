@@ -4,9 +4,8 @@ An outlined pill chip for keywords, filters and removable selections.
 
 **When to use:** article tags, active filters, and entered values like recipients. For pure status, use Badge.
 
-**The consumer supplies:** the label as children, and optionally `icon`, `selected` (for filter chips) and `onRemove` (adds a × button named "移除 <label>").
+- For a filter chip, pass `selected` and `onSelectedChange`: the tag becomes a toggle button with `aria-pressed`. `selected` on its own is only the look.
+- `onRemove` adds a × button named "移除 <label>".
+- A long keyword wraps and the pill grows rather than overflowing.
 
-**Styling:**
-- Shape: `control-sm` (28px) tall (a floor: a long keyword wraps and the pill grows) with `radius-full` corners.
-- Default: a 1px `border` edge on `surface`, with `small` (12px) type in `text`.
-- `selected`: an `action-subtle` fill with `on-action-subtle` text.
+Values: `packages/react/src/recipes/tag.ts`; props: `packages/core/src/tag.ts`.

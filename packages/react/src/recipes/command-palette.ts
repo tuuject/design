@@ -135,7 +135,7 @@ export const commandPalette = defineSlotRecipe({
       color: 'text-muted',
       userSelect: 'none',
     },
-    // The blog's result card: a quiet fill at rest, the solid action color while highlighted (pointer or arrow keys).
+    // Transparent at rest; the quiet surface-muted fill while highlighted (pointer or arrow keys).
     item: {
       display: 'flex',
       alignItems: 'flex-start',
@@ -156,7 +156,7 @@ export const commandPalette = defineSlotRecipe({
       [`&${state.highlighted}:not(${state.disabled})` as const]: { bg: 'surface-muted' },
       [`&${state.disabled}` as const]: { color: 'text-disabled', cursor: 'not-allowed' },
       // Base UI lets the arrow keys land on a disabled row, so a screen reader can read why it's off. It can't run,
-      // so it gets the focus ring rather than the action fill: the highlight stays visible without promising Enter.
+      // so it gets the focus ring rather than the highlight fill: the highlight stays visible without promising Enter.
       [`&${state.highlighted}${state.disabled}` as const]: focusRingInside,
       // A group's first row brings its label into view with it: the label's 16px line plus the 8px gap.
       '.koi-command-palette__groupLabel + &': { scrollMarginBlockStart: '6' },

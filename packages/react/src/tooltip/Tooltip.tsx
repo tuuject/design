@@ -21,6 +21,8 @@ type ChildProps = {
 /**
  * Inverted bubble naming or explaining its child, on hover and keyboard focus. Base UI handles the delays, focus,
  * Esc, the portal and positioning (8px from the trigger, flipping near the viewport edge).
+ * The popup stays hoverable (Base UI's default), which WCAG 1.4.13 asks for. A disabled <button> trigger needs no
+ * wrapper: Chromium still sends it hover events, so its tooltip opens on hover (it just can't take focus).
  */
 export function Tooltip({
   content,
@@ -29,6 +31,7 @@ export function Tooltip({
   open,
   defaultOpen,
   onOpenChange,
+  // Base UI waits 600ms by default; legacy opened on hover.
   delay = 0,
   closeDelay = 0,
   disabled,

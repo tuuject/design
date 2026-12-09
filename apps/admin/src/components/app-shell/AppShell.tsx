@@ -74,8 +74,10 @@ export function AppShell() {
             borderBottomColor: 'divider',
             // In a desktop shell the header is the window's title bar: it reaches back over the sidebar to the
             // window's left edge, so the controls drawn there (macOS traffic lights) sit in it and the rail keeps
-            // its 72px. It follows the sidebar's width with the same transition, so its left edge stays put while
-            // the sidebar collapses.
+            // its 72px (widening it to 98px to clear them was judged too wide). It follows the sidebar's width with
+            // the same transition, so its left edge stays put while the sidebar collapses. The two margins need
+            // mutually exclusive selectors: `[data-sidebar]` plus `[data-sidebar=rail]` tie on specificity, and
+            // Panda's output order let the generic one win.
             md: {
               '&[data-sidebar]': { transition: 'margin-inline-start token(durations.fast) token(easings.out)' },
               '&[data-sidebar=full]': { marginInlineStart: `calc(-1 * ${withTitlebar(SIDEBAR_OUTER_WIDTH)})` },

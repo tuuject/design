@@ -21,7 +21,8 @@ export interface DialogProps extends DialogOwnProps {
 /**
  * Modal dialog. Base UI handles the portal, focus trap, Esc, outside click, scroll lock and focus return.
  * AlertDialog differs from Dialog only in its Root (role, forced modal, no pointer dismissal); every other
- * part is the same component, so both variants share the parts and the recipe below.
+ * part is the same component, so both variants share the parts and the recipe below. Hence one Dialog with a
+ * `role` prop rather than a separate AlertDialog export: legacy and the spec already had `role`, and both look alike.
  */
 export function Dialog({
   open,

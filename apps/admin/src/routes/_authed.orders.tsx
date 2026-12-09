@@ -111,6 +111,8 @@ function OrdersPage() {
   const selectedOrders = rows.filter((order) => selectedIds.has(order.id));
   const editingSelection = selectedOrders.length === 1 ? selectedOrders[0] : null;
 
+  // Each dialog's open flag is kept apart from its data: the popup stays mounted through its fade-out, so clearing
+  // the data on close would blank it before it fades. The data is simply overwritten on the next open.
   const [detail, setDetail] = useState<Order | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [formOpen, setFormOpen] = useState(false);
@@ -118,6 +120,8 @@ function OrdersPage() {
   const [formKey, setFormKey] = useState(0);
   const [deleteTargets, setDeleteTargets] = useState<Order[]>([]);
   const [deleteOpen, setDeleteOpen] = useState(false);
+  // Local, not useMutation's isPending: that drops when the request settles, and the button would flash back to its
+  // label while the dialog fades out.
   const [deleting, setDeleting] = useState(false);
   const [importing, setImporting] = useState(false);
   const [exporting, setExporting] = useState(false);
@@ -238,6 +242,7 @@ function OrdersPage() {
         }
         return next;
       });
+      // Awaited before closing, so the deleted rows are already gone when the dialog fades out.
       await invalidateOrderData();
       // Deleting the last rows of the last page would leave the pager past its end.
       if (rows.length - ids.length <= 0 && search.page > 1) {

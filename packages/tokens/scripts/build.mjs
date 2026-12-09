@@ -333,7 +333,7 @@ const nums = (key, prefix) =>
     blur: nums('blur', 'blur'),
     type,
     // CSS font stacks, for Expo web. On iOS / Android the system font is the default; ChillRoundF needs a full font file
-    // loaded under that name (see the font decision in agent-doc/plan.md).
+    // loaded under that name, and only the web subsets exist so far.
     fontStacks: tokens.type.families,
     motion: { springBezier: [0.47, 1.64, 0.41, 0.8], fastMs: 150 },
   };

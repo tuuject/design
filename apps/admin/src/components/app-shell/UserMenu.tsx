@@ -9,7 +9,7 @@ import { LogoutIcon, SlidersIcon } from '../icons';
 import { focusRing } from './shared';
 
 /**
- * User dropdown in the topbar: Koi's Menu, so the panel is the same one NavFlyout and the change summary use.
+ * User dropdown in the topbar: Koi's Menu, so the panel is the same one NavMenu's flyouts and the change summary use.
  * The trigger stays the template's own button (avatar, name, chevron) — Menu only adds the popup and the
  * keyboard behavior.
  */

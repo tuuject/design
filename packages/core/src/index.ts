@@ -1,6 +1,8 @@
 // @tuuject/koi-core: what every Koi platform shares. Each component's props contract (`<Name>OwnProps`), the change
 // details its callbacks pass, the copy it writes and the pure logic behind it. No DOM, no styling, no headless
-// library: @tuuject/koi-react adds the DOM attributes on top, a native package will add its own. Rules: agent-doc/core.md.
+// library: @tuuject/koi-react adds the DOM attributes on top, a native package will add its own.
+// A prop belongs here when the native version needs it with the same meaning. Unsure? Put it here: moving a prop out
+// of core later breaks a platform, moving one in doesn't. scripts/check-core.mjs enforces the boundary.
 
 export * from './alert.js';
 export * from './avatar.js';

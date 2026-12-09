@@ -12,8 +12,10 @@ export interface TabsProps
 
 /**
  * A segmented pill track for 2–6 peer views. The active tab is a white pill (Base UI's Tabs.Indicator) that
- * springs to the newly chosen tab. ←/→ move and choose (skipping disabled tabs, wrapping), Home/End jump.
- * Only the active item's `content` is mounted, in a focusable tabpanel.
+ * springs to the newly chosen tab. ←/→ move and choose (wrapping), Home/End jump. Base UI keeps disabled tabs
+ * focusable (`aria-disabled`, so screen readers find them), so arrows land on them without choosing them; legacy
+ * skipped them, and Base UI 1.8 has no option for it. Only the active item's `content` is mounted, in a focusable
+ * tabpanel.
  */
 export function Tabs({
   items,

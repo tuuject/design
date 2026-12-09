@@ -86,7 +86,10 @@ function defaultRender(entries: Entry[]) {
 /**
  * A dropdown whose panel you draw: grouped options, rich rows, a search box. Base UI provides the behavior: a
  * listbox (Base UI Select), or with `searchable` a combobox with its input inside the panel (Base UI Combobox).
- * Both open below the trigger, flip near the viewport edge and are fully keyboard accessible.
+ * Both open below the trigger, flip near the viewport edge and are fully keyboard accessible. Two parts because
+ * Base UI recommends Combobox only when there is an input, and Select otherwise.
+ * Known: the Select mode locks page scroll while open (Base UI's `modal`; Combobox doesn't), and clicking a Field
+ * label opens the panel (its <label for> clicks the trigger button, where a native <select> only takes focus).
  */
 export function SelectPanel<I extends Entry = Entry>({
   items,

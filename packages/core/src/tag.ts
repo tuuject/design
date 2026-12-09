@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react';
 
+// No `href`, sizes, tones or `disabled`: legacy had none. Where focus goes after `onRemove` is the consumer's
+// call, since the × unmounts with its tag.
 export interface TagOwnProps<E = unknown> {
   children: ReactNode;
   /** A 14px icon before the label. */

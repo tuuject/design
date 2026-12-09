@@ -79,7 +79,7 @@ for (const f of files) {
   const commentLine = (line) => /^\s*(?:\/\/|\/\*|\*)/.test(line);
   lines.forEach((line, i) => {
     const above = lines[i - 1] ?? '';
-    const exempt = /koi-physical/.test(line) || (commentLine(above) && /koi-physical/.test(above));
+    const exempt = /koi-physical:\s*\S/.test(line) || (commentLine(above) && /koi-physical:\s*\S/.test(above));
     if (exempt || /^\s*(?:\/\/|\*|\/\*)/.test(line)) {
       return;
     }

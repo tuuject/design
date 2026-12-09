@@ -1,3 +1,4 @@
+// koi-internal: the shared engine behind MapEditor and SetEditor, which are the public components.
 import {
   closestCenter,
   DndContext,

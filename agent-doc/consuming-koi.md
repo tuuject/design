@@ -46,7 +46,7 @@ export default defineConfig({
 ## 从 Rsbuild + Tailwind 迁移
 
 - 新建 Vite app 搬模板，带上旧 app 的 `server.proxy`、路由约定和 e2e 用例，功能对齐后再切入口。不要让 Tailwind 和 Panda 在同一页面管 reset / layers。
-- i18n：内置文案默认简体中文，用 `@tuuject/koi-react/strings` 的 `StringsProvider` 覆盖。它必须包在 `ToastProvider` 外面，`strings` 传稳定的对象。
+- i18n：内置文案默认简体中文，用 `@tuuject/koi-react/strings` 的 `StringsProvider` 覆盖。它必须包在 `ToastProvider` 外面，`strings` 传稳定的对象。RTL 语言同时设 `<html dir>` 和 `@tuuject/koi-react/direction` 的 `DirectionProvider`（`dir` 管 bidi 和逻辑属性，Provider 管弹层位置、方向键这类 CSS 表达不了的行为）。Admin 模板的 `components/LocalizedKoi.tsx` 和 `lib/i18n.ts` 是接 i18next 的现成示例。
 
 ## 验收
 

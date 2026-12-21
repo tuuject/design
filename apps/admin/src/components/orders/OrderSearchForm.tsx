@@ -9,6 +9,7 @@ import { css, cx } from '@tuuject/koi-react/styled-system/css';
 import { field } from '@tuuject/koi-react/styled-system/recipes';
 import { sizes } from '@tuuject/koi-tokens/dimensions';
 import { useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '../../hooks/use-media-query';
 import {
   EMPTY_ORDER_FILTERS,
@@ -32,7 +33,7 @@ const toggleClass = css({
   bg: 'transparent',
   color: 'text',
   textStyle: 'heading-3',
-  textAlign: 'left',
+  textAlign: 'start',
   cursor: 'pointer',
   transitionProperty: 'background-color',
   transitionDuration: 'fast',
@@ -72,6 +73,7 @@ interface OrderSearchFormProps {
  * admin list, and switching filters mid-word interrupted the typing.
  */
 export function OrderSearchForm({ value, onSearch, onReset }: OrderSearchFormProps) {
+  const { t } = useTranslation();
   const [draft, setDraft] = useState(value);
   // Below md the whole form folds under its title: collapsed by default, and the desktop form is always open.
   const desktop = useMediaQuery('(min-width: 768px)');
@@ -132,11 +134,13 @@ export function OrderSearchForm({ value, onSearch, onReset }: OrderSearchFormPro
         padding="none"
         title={
           desktop ? (
-            '筛选条件'
+            t('orders.filters.title')
           ) : (
             <Collapsible.Trigger className={toggleClass}>
-              <span>筛选条件</span>
-              {appliedFilterCount > 0 ? <span className={toggleCountClass}>已筛选 {appliedFilterCount} 项</span> : null}
+              <span>{t('orders.filters.title')}</span>
+              {appliedFilterCount > 0 ? (
+                <span className={toggleCountClass}>{t('orders.filters.applied', { count: appliedFilterCount })}</span>
+              ) : null}
               <ChevronDownIcon size={sizes['icon-sm']} className={toggleChevronClass} />
             </Collapsible.Trigger>
           )
@@ -178,41 +182,44 @@ export function OrderSearchForm({ value, onSearch, onReset }: OrderSearchFormPro
                   '@container (min-width: 1200px)': { gridTemplateColumns: 'repeat(4, minmax(0, 1fr))' },
                 })}
               >
-                <Field label="订单号" className={css({ minWidth: '0' })}>
+                <Field label={t('orders.fields.id')} className={css({ minWidth: '0' })}>
                   <Input
-                    placeholder="请输入订单号"
+                    placeholder={t('orders.filters.idPlaceholder')}
                     value={draft.id}
                     onChange={(event) => change({ id: event.target.value })}
                   />
                 </Field>
-                <Field label="客户" className={css({ minWidth: '0' })}>
+                <Field label={t('orders.fields.customer')} className={css({ minWidth: '0' })}>
                   <Input
-                    placeholder="请输入客户名称"
+                    placeholder={t('orders.filters.customerPlaceholder')}
                     value={draft.customer}
                     onChange={(event) => change({ customer: event.target.value })}
                   />
                 </Field>
-                <Field label="状态" className={css({ minWidth: '0' })}>
+                <Field label={t('orders.fields.status')} className={css({ minWidth: '0' })}>
                   <Select
                     value={draft.status}
                     onChange={(event) => change({ status: event.target.value as OrderStatus | '' })}
                     options={[
-                      { value: '', label: '全部状态' },
-                      ...Object.entries(ORDER_STATUS).map(([status, meta]) => ({ value: status, label: meta.label })),
+                      { value: '', label: t('orders.filters.allStatuses') },
+                      ...Object.keys(ORDER_STATUS).map((status) => ({
+                        value: status,
+                        label: t(`orders.status.${status as OrderStatus}`),
+                      })),
                     ]}
                   />
                 </Field>
                 {/* A legend can't be a flex item, so the visible label is a span and the legend speaks for it. */}
                 <fieldset className={css({ display: 'contents' })}>
-                  <legend className={css({ srOnly: true })}>创建时间</legend>
+                  <legend className={css({ srOnly: true })}>{t('orders.fields.createdAt')}</legend>
                   <div className={cx(rangeField.root, css({ minWidth: '0' }))}>
                     <span aria-hidden="true" className={rangeField.label}>
-                      创建时间
+                      {t('orders.fields.createdAt')}
                     </span>
                     <div className={css({ display: 'flex', alignItems: 'center', gap: '1', minWidth: '0' })}>
                       <Input
                         type="date"
-                        aria-label="开始日期"
+                        aria-label={t('orders.filters.from')}
                         max={draft.to || undefined}
                         value={draft.from}
                         className={css({ flex: '1', minWidth: '0' })}
@@ -221,7 +228,7 @@ export function OrderSearchForm({ value, onSearch, onReset }: OrderSearchFormPro
                       <span className={css({ color: 'text-muted', flex: 'none' })}>-</span>
                       <Input
                         type="date"
-                        aria-label="结束日期"
+                        aria-label={t('orders.filters.to')}
                         min={draft.from || undefined}
                         value={draft.to}
                         className={css({ flex: '1', minWidth: '0' })}
@@ -242,10 +249,10 @@ export function OrderSearchForm({ value, onSearch, onReset }: OrderSearchFormPro
               })}
             >
               <Button type="submit" iconStart={<SearchIcon />}>
-                搜索
+                {t('orders.actions.search')}
               </Button>
               <Button type="button" variant="ghost" color="secondary" iconStart={<RefreshIcon />} onClick={reset}>
-                重置
+                {t('orders.actions.reset')}
               </Button>
             </div>
           </form>

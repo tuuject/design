@@ -1,11 +1,12 @@
 import arrowRight from '@iconify-icons/fa7-solid/arrow-right';
 import arrowsRotate from '@iconify-icons/fa7-solid/arrows-rotate';
-import briefcase from '@iconify-icons/fa7-solid/briefcase';
 import bars from '@iconify-icons/fa7-solid/bars';
+import briefcase from '@iconify-icons/fa7-solid/briefcase';
 import download from '@iconify-icons/fa7-solid/download';
 import eye from '@iconify-icons/fa7-solid/eye';
 import gaugeHigh from '@iconify-icons/fa7-solid/gauge-high';
 import gripLines from '@iconify-icons/fa7-solid/grip-lines';
+import language from '@iconify-icons/fa7-solid/language';
 import magnifyingGlass from '@iconify-icons/fa7-solid/magnifying-glass';
 import moon from '@iconify-icons/fa7-solid/moon';
 import pen from '@iconify-icons/fa7-solid/pen';
@@ -25,12 +26,18 @@ import { type BuiltinIconProps, Icon, type IconData } from '@tuuject/koi-react/i
 function icon(data: IconData) {
   return (props: BuiltinIconProps) => <Icon icon={data} {...props} />;
 }
+// One that points along the reading direction (forward, out): it flips in RTL. Symmetric or physical drawings
+// (columns, a moon, up and down arrows) never do.
+function directionalIcon(data: IconData) {
+  return (props: BuiltinIconProps) => <Icon icon={data} mirrored {...props} />;
+}
 
 export const LayoutIcon = icon(gaugeHigh);
 export const SlidersIcon = icon(sliders);
-export const LogoutIcon = icon(rightFromBracket);
+export const LogoutIcon = directionalIcon(rightFromBracket);
 export const SunIcon = icon(sun);
 export const MoonIcon = icon(moon);
+export const LanguageIcon = icon(language);
 export const MenuIcon = icon(bars);
 // Free Solid has no sidebar icon; two columns reads closest.
 export const PanelLeftIcon = icon(tableColumns);
@@ -39,7 +46,7 @@ export const RowsIcon = icon(gripLines);
 export const SearchIcon = icon(magnifyingGlass);
 export const TrashIcon = icon(trashCan);
 export const EyeIcon = icon(eye);
-export const ArrowRightIcon = icon(arrowRight);
+export const ArrowRightIcon = directionalIcon(arrowRight);
 export const PlusIcon = icon(plus);
 export const EditIcon = icon(pen);
 export const RefreshIcon = icon(arrowsRotate);

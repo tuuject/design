@@ -1,9 +1,10 @@
+import { useNavigate } from '@tanstack/react-router';
 import { Avatar } from '@tuuject/koi-react/avatar';
 import { ChevronDownIcon } from '@tuuject/koi-react/icons';
 import { Menu } from '@tuuject/koi-react/menu';
 import { css } from '@tuuject/koi-react/styled-system/css';
 import { sizes } from '@tuuject/koi-tokens/dimensions';
-import { useNavigate } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../../stores/auth';
 import { LogoutIcon, SlidersIcon } from '../icons';
 import { focusRing } from './shared';
@@ -14,6 +15,7 @@ import { focusRing } from './shared';
  * keyboard behavior.
  */
 export function UserMenu() {
+  const { t } = useTranslation();
   const user = useAuthStore((st) => st.user);
   const logout = useAuthStore((st) => st.logout);
   const navigate = useNavigate();
@@ -44,7 +46,7 @@ export function UserMenu() {
             _focusVisible: focusRing,
             '&[data-popup-open]': { bg: 'surface-muted' },
           })}
-          aria-label="用户菜单"
+          aria-label={t('shell.userMenu')}
         >
           <Avatar name={user.name} size="sm" />
           <span
@@ -78,8 +80,8 @@ export function UserMenu() {
         </div>
       }
       items={[
-        { value: 'settings', label: '个人设置', icon: <SlidersIcon /> },
-        { value: 'logout', label: '退出登录', icon: <LogoutIcon /> },
+        { value: 'settings', label: t('shell.settings'), icon: <SlidersIcon /> },
+        { value: 'logout', label: t('shell.logout'), icon: <LogoutIcon /> },
       ]}
       onSelect={(value) => {
         if (value === 'settings') {

@@ -14,9 +14,11 @@ import {
   TableRow,
 } from '@tuuject/koi-react/table';
 import type { ReactNode } from 'react';
+import { useTranslation } from 'react-i18next';
 import { formatDateTimeFull, formatMoney } from '../../lib/format';
-import { EditIcon, EyeIcon, TrashIcon } from '../icons';
 import { ORDER_STATUS, type Order } from '../../mock/api';
+import { EditIcon, EyeIcon, TrashIcon } from '../icons';
+import { TechText } from '../TechText';
 
 const s = {
   skeleton: css({ display: 'inline-block', maxWidth: '100%', verticalAlign: 'middle', borderRadius: 'sm' }),
@@ -50,6 +52,7 @@ export function OrderTable({
   onDelete,
   empty,
 }: OrderTableProps) {
+  const { t } = useTranslation();
   const allSelected = rows.length > 0 && rows.every((order) => selectedIds.has(order.id));
 
   return (
@@ -57,11 +60,14 @@ export function OrderTable({
       aria-busy={loading || undefined}
       layout="fixed"
       className={css({
-        // Columns stop squeezing below this; the table's container scrolls sideways instead.
-        minWidth: '980px',
+        // Columns stop squeezing below this; the table's container scrolls sideways instead. The fixed widths below
+        // fit the longest of the shipped languages, not just Chinese: German's "Bestellnummer" header and its single-word
+        // statuses ("Abgeschlossen") on one line, a two-word status wrapping at its space at worst. Recheck them with
+        // `KOI_LANG=de-DE pnpm shots:admin pages` when a column's copy changes.
+        minWidth: '1040px',
       })}
     >
-      <TableCaption>订单列表</TableCaption>
+      <TableCaption>{t('orders.list.caption')}</TableCaption>
       <TableHeader>
         <TableRow>
           <TableHeaderCell align="center" style={{ width: 48 }}>
@@ -69,22 +75,22 @@ export function OrderTable({
               checked={allSelected}
               disabled={loading}
               onCheckedChange={(checked) => onToggleAll(checked)}
-              aria-label="全选本页订单"
+              aria-label={t('orders.list.selectAll')}
             />
           </TableHeaderCell>
-          <TableHeaderCell style={{ width: 120 }}>订单号</TableHeaderCell>
-          {/* 客户 and 商品 have no width, so they split the spare room instead of it pooling into one wide gap. */}
-          <TableHeaderCell>客户</TableHeaderCell>
-          <TableHeaderCell>商品</TableHeaderCell>
+          <TableHeaderCell style={{ width: 144 }}>{t('orders.fields.id')}</TableHeaderCell>
+          {/* Customer and product have no width, so they split the spare room instead of it pooling into one wide gap. */}
+          <TableHeaderCell>{t('orders.fields.customer')}</TableHeaderCell>
+          <TableHeaderCell>{t('orders.fields.product')}</TableHeaderCell>
           <TableHeaderCell align="end" style={{ width: 112 }}>
-            金额
+            {t('orders.fields.amount')}
           </TableHeaderCell>
-          <TableHeaderCell align="center" style={{ width: 96 }}>
-            状态
+          <TableHeaderCell align="center" style={{ width: 160 }}>
+            {t('orders.fields.status')}
           </TableHeaderCell>
-          <TableHeaderCell style={{ width: 184 }}>创建时间</TableHeaderCell>
+          <TableHeaderCell style={{ width: 184 }}>{t('orders.fields.createdAt')}</TableHeaderCell>
           <TableHeaderCell align="end" style={{ width: 132 }}>
-            操作
+            {t('orders.list.actions')}
           </TableHeaderCell>
         </TableRow>
       </TableHeader>
@@ -103,22 +109,22 @@ export function OrderTable({
               </TableCell>
               <TableCell>
                 <Skeleton as="span" className={s.skeleton}>
-                  林晚照
+                  {t('orders.sample.customer')}
                 </Skeleton>
               </TableCell>
               <TableCell>
                 <Skeleton as="span" className={s.skeleton}>
-                  锦鲤抱枕
+                  {t('orders.sample.product')}
                 </Skeleton>
               </TableCell>
               <TableCell align="end">
                 <Skeleton as="span" className={s.skeleton}>
-                  ¥199.00
+                  {formatMoney(199)}
                 </Skeleton>
               </TableCell>
               <TableCell align="center">
                 <Skeleton as="span" className={s.skeleton}>
-                  <Badge>已完成</Badge>
+                  <Badge>{t('orders.status.completed')}</Badge>
                 </Skeleton>
               </TableCell>
               <TableCell>
@@ -128,7 +134,7 @@ export function OrderTable({
               </TableCell>
               <TableCell align="end">
                 <Skeleton as="span" className={s.skeleton}>
-                  详情 修改 删除
+                  {t('orders.actions.detail')} {t('orders.actions.edit')} {t('orders.actions.delete')}
                 </Skeleton>
               </TableCell>
             </TableRow>
@@ -142,31 +148,44 @@ export function OrderTable({
                 <Checkbox
                   checked={selectedIds.has(order.id)}
                   onCheckedChange={(checked) => onToggleRow(order.id, checked)}
-                  aria-label={`选择订单 ${order.id}`}
+                  aria-label={t('orders.list.selectOrder', { id: order.id })}
                 />
               </TableCell>
-              <TableCell>{order.id}</TableCell>
-              <TableCell>{order.customer}</TableCell>
-              <TableCell>{order.product}</TableCell>
+              <TableCell>
+                <TechText>{order.id}</TechText>
+              </TableCell>
+              <TableCell>
+                <span dir="auto">{order.customer}</span>
+              </TableCell>
+              <TableCell>
+                <span dir="auto">{order.product}</span>
+              </TableCell>
               <TableCell align="end">{formatMoney(order.amount)}</TableCell>
               <TableCell align="center">
-                <Badge tone={ORDER_STATUS[order.status].badge}>{ORDER_STATUS[order.status].label}</Badge>
+                <Badge tone={ORDER_STATUS[order.status].badge}>{t(`orders.status.${order.status}`)}</Badge>
               </TableCell>
-              <TableCell>{formatDateTimeFull(order.createdAt)}</TableCell>
+              <TableCell>
+                <TechText>{formatDateTimeFull(order.createdAt)}</TechText>
+              </TableCell>
               {/* No vertical padding, so the 36px buttons fit the 48px row. */}
               <TableCell align="end" paddingBlock="none">
                 <span
                   className={css({
                     // No gap between the icon buttons; -2 pulls most of the last one's inset back out, so its icon
-                    // lines up with the right-aligned header.
+                    // lines up with the end-aligned header.
                     display: 'flex',
                     justifyContent: 'flex-end',
                     marginInlineEnd: '-2',
                   })}
                 >
-                  <IconButton label="详情" icon={<EyeIcon />} onClick={() => onDetail(order)} />
-                  <IconButton label="修改" icon={<EditIcon />} onClick={() => onEdit(order)} />
-                  <IconButton color="error" label="删除" icon={<TrashIcon />} onClick={() => onDelete(order)} />
+                  <IconButton label={t('orders.actions.detail')} icon={<EyeIcon />} onClick={() => onDetail(order)} />
+                  <IconButton label={t('orders.actions.edit')} icon={<EditIcon />} onClick={() => onEdit(order)} />
+                  <IconButton
+                    color="error"
+                    label={t('orders.actions.delete')}
+                    icon={<TrashIcon />}
+                    onClick={() => onDelete(order)}
+                  />
                 </span>
               </TableCell>
             </TableRow>

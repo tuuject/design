@@ -1,6 +1,7 @@
 import { SelectItem, SelectPanel } from '@tuuject/koi-react/select-panel';
 import { css } from '@tuuject/koi-react/styled-system/css';
 import { useSyncExternalStore } from 'react';
+import { useTranslation } from 'react-i18next';
 import { focusRing, HEADER_HEIGHT, HEADER_OFFSET, SAFE_BOTTOM } from '../app-shell/shared';
 import { STICKY_Z_INDEX, WIDE_TOP } from './context';
 import { ChangedDot, InvalidMark } from './markers';
@@ -14,21 +15,23 @@ interface SectionNavProps {
 }
 
 function Marks({ id, dirtySections, invalidSections }: Omit<SectionNavProps, 'outline' | 'sections'> & { id: string }) {
+  const { t } = useTranslation();
   return (
     <>
-      {invalidSections.has(id) ? <InvalidMark label="，有需要修正的内容" /> : null}
-      {dirtySections.has(id) ? <ChangedDot label="，有未保存的更改" /> : null}
+      {invalidSections.has(id) ? <InvalidMark label={t('sectionedForm.sectionNav.hasErrors')} /> : null}
+      {dirtySections.has(id) ? <ChangedDot label={t('sectionedForm.sectionNav.hasChanges')} /> : null}
     </>
   );
 }
 
 /** Wide layout: the sticky list of sections beside the form. */
 export function SectionNav({ outline, sections, ...marks }: SectionNavProps) {
+  const { t } = useTranslation();
   const active = useSyncExternalStore(outline.subscribe, outline.getActiveId);
 
   return (
     <nav
-      aria-label="表单分区"
+      aria-label={t('sectionedForm.sectionNav.label')}
       className={css({
         display: 'none',
         '@container (min-width: 720px)': {
@@ -49,7 +52,7 @@ export function SectionNav({ outline, sections, ...marks }: SectionNavProps) {
               type="button"
               aria-current={section.id === active ? 'location' : undefined}
               className={css({
-                // The template's sidebar items (NavMenu's vertical rules), plus room for the marks on the right.
+                // The template's sidebar items (NavMenu's vertical rules), plus room for the marks at the inline end.
                 display: 'flex',
                 alignItems: 'center',
                 gap: '2',
@@ -59,7 +62,7 @@ export function SectionNav({ outline, sections, ...marks }: SectionNavProps) {
                 borderRadius: 'xl',
                 color: 'nav-item-text',
                 textStyle: 'body',
-                textAlign: 'left',
+                textAlign: 'start',
                 cursor: 'pointer',
                 transitionProperty: 'background-color, color',
                 transitionDuration: 'fast',
@@ -81,6 +84,7 @@ export function SectionNav({ outline, sections, ...marks }: SectionNavProps) {
 
 /** Stacked layout: a sticky dropdown above the form that names the current section and jumps to any other. */
 export function SectionMenu({ outline, sections, ...marks }: SectionNavProps) {
+  const { t } = useTranslation();
   const active = useSyncExternalStore(outline.subscribe, outline.getActiveId);
   const items = sections.map((s) => ({ value: s.id, label: s.title }));
 
@@ -97,7 +101,7 @@ export function SectionMenu({ outline, sections, ...marks }: SectionNavProps) {
       })}
     >
       <SelectPanel
-        aria-label="跳转到分区"
+        aria-label={t('sectionedForm.sectionNav.jumpTo')}
         items={items}
         value={active}
         onChange={(id) => {

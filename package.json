@@ -21,7 +21,7 @@
     "build:packages": "pnpm --filter @tuuject/koi-react... build",
     "publish:packages": "node scripts/check-versions.mjs && pnpm build:packages && pnpm --filter @tuuject/koi-tokens publish && pnpm --filter @tuuject/koi-core publish && pnpm --filter @tuuject/koi-react publish",
     "typecheck": "pnpm -r typecheck",
-    "test": "node --test packages/core/test/*.test.ts",
+    "test": "node --test packages/core/test/*.test.ts apps/admin/test/*.test.ts",
     "shots": "pnpm --filter storybook shots",
     "record": "pnpm --filter storybook record",
     "shots:admin": "pnpm --filter admin shots",

@@ -1,11 +1,11 @@
-import { css } from '@tuuject/koi-react/styled-system/css';
 import { useRouterState } from '@tanstack/react-router';
+import { css } from '@tuuject/koi-react/styled-system/css';
 import { useUiStore } from '../../stores/ui';
 import { SidebarContent } from './SidebarContent';
 import {
   HEADER_HEIGHT,
   SAFE_BOTTOM,
-  SAFE_LEFT,
+  SAFE_START,
   SAFE_TOP,
   SIDEBAR_OUTER_WIDTH,
   SIDEBAR_OUTER_WIDTH_COLLAPSED,
@@ -33,7 +33,7 @@ export function Sidebar() {
           top: 0,
           alignSelf: 'flex-start',
           height: '100dvh',
-          // The aside holds the window's left edge: it widens by the left inset and pads past the insets, so
+          // The aside holds the window's start edge: it widens by that inset and pads past the insets, so
           // NavMenu keeps its usual geometry inside and the background still reaches the edge (MobileNav does
           // the same for the drawer).
           width: SIDEBAR_OUTER_WIDTH,
@@ -41,12 +41,12 @@ export function Sidebar() {
           // (AppShell): the sidebar sits under it and starts below the header's divider (row, air, 1px line).
           zIndex: TOPBAR_Z_INDEX - 1,
           paddingBlockStart: `calc(${SAFE_TOP} + ${withTitlebar(`calc(${HEADER_HEIGHT} + 1px)`)})`,
-          paddingInlineStart: SAFE_LEFT,
+          paddingInlineStart: SAFE_START,
           paddingBlockEnd: SAFE_BOTTOM,
           bg: 'surface',
-          borderRightWidth: '1px',
-          borderRightStyle: 'solid',
-          borderRightColor: 'divider',
+          borderInlineEndWidth: '1px',
+          borderInlineEndStyle: 'solid',
+          borderInlineEndColor: 'divider',
           // Width collapse animates with a plain ease-out: the spring's overshoot makes the icons jitter.
           transition: 'width token(durations.fast) token(easings.out)',
           // The horizontal layout owns the desktop header; the aside stays out of the way there.

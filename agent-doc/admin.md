@@ -13,8 +13,18 @@
 
 ## 页面搜索
 
-- **i18n 只改 `PAGES` 一处**：模板只有中文，`PAGES` 和索引在 `PageSearch.tsx` 模块顶层建一次。接 i18n 时在组件里按当前语言的 catalog 生成 `PAGES`（标题、关键词、分组名），再 `useMemo(() => createPageSearch(pages), [pages])`，切语言就重建索引；关键词每种语言各写一份。
+- **索引跟着语言重建**：`usePageIndex()` 在 `t` 变化时按当前 catalog 重新生成页面列表（标题、`nav.keywords.*`、分组名）和 fuse 索引；关键词每种语言各写一份，不要跨语言合并（中文关键词混进德语索引会带出奇怪的匹配）。
 - **已知未覆盖**：标题和关键词混在一个查询里（「订单 导出」）搜不到，fuse.js 把整串当一个模式；分组名不参与匹配；三个字母的英文查询会带出不太相关的页（最相关的仍在第一）。没用真实输入法测过：组字中途值里带拼音字母时会短暂「无匹配项」，要处理得先让 CommandPalette 暴露组字事件。
+
+## 多语言
+
+模板是 Koi 的长文案、RTL 和复数压力测试场：简体中文（源语言、缺省）、English、Deutsch、العربية（RTL）。机制在 `src/lib/i18n.ts` 和 `src/locales/catalog.ts` 的注释里，`test/i18n.test.ts` 管键、复数、占位符和「组件里不留中文」。检查管不到的：
+
+- **修在对的层**：德语超长、阿拉伯语方向不对时，先问是 Koi 组件的问题（回库里修）、模板布局的问题（改布局），还是译文的问题（改译文）。不靠缩字号、写死宽度、强制截断或把德语缩写来塞下。
+- **方向只靠逻辑属性**：不写 `isRtl ? … : …`、不对页面 `scaleX(-1)`、不机械换 `row-reverse`。安全区和窗口按钮是物理边，`index.css` 把它们映射成 `--app-safe-start/end`、`--app-titlebar-*-start/end`，壳只读逻辑名。`check-logical-props` 默认也扫 `apps/admin/src`。指向「前进 / 出去」的图标用 `icons.tsx` 的 `directionalIcon`（Koi `Icon` 的 `mirrored`），对称或物理含义的不翻。
+- **数据不翻译，文案翻译**：`mock/api.ts` 里的客户名、商品、助手配置是「服务器数据」，原样显示（不明方向的自由文本给 `dir="auto"`）；页面里写死的演示内容（客服对话、AI 回复）是模板自己的文案，进 catalog。mock 抛 `ApiError` 错误码，渲染时 `errorMessage()` 翻译；存错误对象，不存翻好的字符串，切语言才会跟着变。
+- **技术串隔离**：订单号、完整时间戳（`formatDateTimeFull`）、URL、键名、模型 ID 放进 `TechText`（`<bdi dir="ltr">`），输入框给 `dir="ltr"`；数字、金额、短日期走 `lib/format.ts`，跟当前语言。
+- **怎么验证**：`KOI_LANG=ar KOI_SHOTS_LABEL=ar pnpm shots:admin pages` 按语言截全部页面（`KOI_LANG` 设浏览器 locale 并预置 `koi-admin-language`）；切换不刷新页面，改了 `<html lang dir>` 的地方要实际切一次看。
 
 ## 已知缺口：布局与滚动
 

@@ -95,6 +95,20 @@ export class FormOutline {
     };
   }
 
+  /**
+   * Ref callback body for a field that is hidden right now (HiddenFormFields): records its label, in the language
+   * the page is in now, without an element. A mounted FormField of the same name owns its entry and is left alone.
+   */
+  declareField(name: string, label: string, sectionId: string) {
+    const field = this.fields.get(name);
+    if (!field?.el && (field?.label !== label || field?.sectionId !== sectionId)) {
+      this.fields.set(name, { label, sectionId, el: null });
+      this.changed();
+    }
+    // Nothing to undo: the label stays, as it does for a FormField that unmounts.
+    return () => undefined;
+  }
+
   /** Ref callback body for the markers before the first and after the last section. */
   registerEdge(edge: 'start' | 'end', el: HTMLElement) {
     this[edge] = el;

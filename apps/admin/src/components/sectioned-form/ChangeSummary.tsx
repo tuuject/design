@@ -4,6 +4,7 @@ import { Menu } from '@tuuject/koi-react/menu';
 import { css } from '@tuuject/koi-react/styled-system/css';
 import { sizes } from '@tuuject/koi-tokens/dimensions';
 import { useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import type { FieldMark } from './changes';
 import { ChangedDot, InvalidMark } from './markers';
 import { type FormOutline, isTouch, type SectionEntry } from './outline';
@@ -16,11 +17,12 @@ interface ChangeSummaryProps {
 }
 
 /**
- * The action bar's "N 项未保存的更改" button and the list it opens: every changed field by section, each one a
- * jump to that exact field. Koi's Menu gives arrow keys, type-to-find and Esc; the panel is the same one the user
+ * The action bar's "N unsaved changes" button and the list it opens: every changed field by section, each one a
+ * jump to that exact field. Fields are named by their FormField label, so they read in the current language. Koi's Menu gives arrow keys, type-to-find and Esc; the panel is the same one the user
  * menu and the nav flyouts use. Labels only: a changed value, a password say, is never shown.
  */
 export function ChangeSummary({ outline, sections, dirty, invalidNames }: ChangeSummaryProps) {
+  const { t } = useTranslation();
   // The field picked from the list, focused once the menu has closed (see finalFocus). Whether it was tapped is
   // read off the click itself: Base UI's close type doesn't report touch for an item press.
   const target = useRef<{ el: HTMLElement; touch: boolean } | null>(null);
@@ -30,7 +32,7 @@ export function ChangeSummary({ outline, sections, dirty, invalidNames }: Change
       title: section.title,
       items: dirty.filter((d) => d.sectionId === section.id),
     })),
-    { key: '', title: '其他', items: dirty.filter((d) => d.sectionId === null) },
+    { key: '', title: t('sectionedForm.changeSummary.other'), items: dirty.filter((d) => d.sectionId === null) },
   ].filter((g) => g.items.length > 0);
 
   return (
@@ -62,12 +64,18 @@ export function ChangeSummary({ outline, sections, dirty, invalidNames }: Change
           iconEnd={<ChevronUpIcon size={sizes['icon-sm']} />}
         >
           <span className={css({ display: 'none', '@container (min-width: 720px)': { display: 'inline' } })}>
-            {dirty.length} 项未保存的更改
+            {t('sectionedForm.changeSummary.trigger', { count: dirty.length })}
           </span>
-          <span className={css({ '@container (min-width: 720px)': { display: 'none' } })}>{dirty.length} 项更改</span>
+          <span className={css({ '@container (min-width: 720px)': { display: 'none' } })}>
+            {t('sectionedForm.changeSummary.triggerShort', { count: dirty.length })}
+          </span>
         </Button>
       }
-      header={<span className={css({ fontWeight: 'bold' })}>未保存的更改（{dirty.length}）</span>}
+      header={
+        <span className={css({ fontWeight: 'bold' })}>
+          {t('sectionedForm.changeSummary.title', { count: dirty.length })}
+        </span>
+      }
       items={groups.map((group) => ({
         label: group.title,
         items: group.items.map((mark) => ({
@@ -78,13 +86,13 @@ export function ChangeSummary({ outline, sections, dirty, invalidNames }: Change
               {invalidNames.has(mark.name) ? (
                 <span className={css({ display: 'flex', alignItems: 'center', gap: '1', color: 'error-text' })}>
                   <InvalidMark />
-                  需修正
+                  {t('sectionedForm.changeSummary.needsFix')}
                 </span>
               ) : null}
-              {mark.mounted ? null : <span>已隐藏</span>}
+              {mark.mounted ? null : <span>{t('sectionedForm.changeSummary.hidden')}</span>}
               <span className={css({ display: 'flex', alignItems: 'center', gap: '1' })}>
                 <ChangedDot />
-                已修改
+                {t('sectionedForm.changeSummary.changed')}
               </span>
             </>
           ),

@@ -1,19 +1,61 @@
 import { ORDER_STATUS, type Order, type OrderImport, type OrderStatus } from '../mock/api';
 import { formatDateTimeFull } from './format';
+import i18n, { LANGUAGES } from './i18n';
 
-const HEADER = ['订单号', '客户', '商品', '金额', '状态', '创建时间'];
+/** The file's columns, in export order; each one's header is `orders.fields.<column>` in the active language. */
+const COLUMNS = ['id', 'customer', 'product', 'amount', 'status', 'createdAt'] as const;
+type Column = (typeof COLUMNS)[number];
 
+/** Header names that aren't any language's own: what a script or a spreadsheet template is likely to write. */
+const NEUTRAL_HEADERS: Record<Column, readonly string[]> = {
+  id: ['id', 'order id'],
+  customer: ['customer'],
+  product: ['product'],
+  amount: ['amount'],
+  status: ['status'],
+  createdAt: ['createdat', 'created at'],
+};
+
+/**
+ * Every header a column is recognised by, lower-cased: its name and aliases in each of the app's languages (a file
+ * may come from a colleague using another one) plus the neutral names.
+ */
+function headerNames(column: Column): string[] {
+  const names = [...NEUTRAL_HEADERS[column]];
+  for (const language of LANGUAGES) {
+    const t = i18n.getFixedT(language);
+    const aliases: Partial<Record<Column, readonly string[]>> = t('orders.csv.headerAliases', { returnObjects: true });
+    names.push(t(`orders.fields.${column}`), ...(aliases[column] ?? []));
+  }
+  return names.map((name) => name.trim().toLowerCase());
+}
+
+/** A status cell: the status key itself, or its name in any of the app's languages (a file may come from anyone). */
+function statusFromCell(raw: string): OrderStatus | undefined {
+  const keys = Object.keys(ORDER_STATUS) as OrderStatus[];
+  if ((keys as string[]).includes(raw)) {
+    return raw as OrderStatus;
+  }
+  return keys.find((key) => LANGUAGES.some((language) => i18n.getFixedT(language)(`orders.status.${key}`) === raw));
+}
+
+/** "a, b and c" in the active language. */
+function list(items: readonly string[]) {
+  return new Intl.ListFormat(i18n.language, { type: 'conjunction' }).format(items);
+}
+
+/** The header and the status names are written in the active language; the import reads any of them back. */
 export function ordersToCsv(rows: readonly Order[]) {
-  // Quote only when a value could break the row; Excel opens the BOM-prefixed UTF-8 as Chinese.
+  // Quote only when a value could break the row.
   const lines = [
-    HEADER.join(','),
+    COLUMNS.map((column) => i18n.t(`orders.fields.${column}`)).join(','),
     ...rows.map((order) =>
       [
         order.id,
         order.customer,
         order.product,
         order.amount.toFixed(2),
-        ORDER_STATUS[order.status].label,
+        i18n.t(`orders.status.${order.status}`),
         formatDateTimeFull(order.createdAt),
       ]
         .map((value) => (/[",\r\n]/.test(value) ? `"${value.replaceAll('"', '""')}"` : value))
@@ -74,31 +116,35 @@ export interface ParsedOrderCsv {
 }
 
 /**
- * Reads the file written by `ordersToCsv` (or a hand-made one with the same header). An `订单号` cell updates that
- * order on import; leave it empty to insert a new one. Bad rows are reported and skipped, never half-imported.
+ * Reads the file written by `ordersToCsv` (or a hand-made one with the same header), whichever of the app's languages
+ * its header is in. An order ID cell updates that order on import; leave it empty to insert a new one. Bad rows are
+ * reported and skipped, never half-imported. The messages are in the active language.
  */
 export function parseOrderCsv(text: string): ParsedOrderCsv {
   const table = parseCsv(text);
   if (table.length === 0) {
-    return { rows: [], errors: ['文件是空的。'] };
+    return { rows: [], errors: [i18n.t('orders.csv.empty')] };
   }
   const header = table[0].map((value) => value.trim().toLowerCase());
-  const column = (aliases: readonly string[]) => header.findIndex((value) => aliases.includes(value));
-  const idAt = column(['订单号', 'id', 'order id']);
-  const customerAt = column(['客户', '客户名称', 'customer']);
-  const productAt = column(['商品', '商品名称', 'product']);
-  const amountAt = column(['金额', 'amount']);
-  const statusAt = column(['状态', 'status']);
-  const createdAtAt = column(['创建时间', 'createdat', 'created at']);
+  const column = (name: Column) => {
+    const aliases = headerNames(name);
+    return header.findIndex((value) => aliases.includes(value));
+  };
+  const idAt = column('id');
+  const customerAt = column('customer');
+  const productAt = column('product');
+  const amountAt = column('amount');
+  const statusAt = column('status');
+  const createdAtAt = column('createdAt');
 
   const missing = [
-    customerAt === -1 ? '客户' : '',
-    productAt === -1 ? '商品' : '',
-    amountAt === -1 ? '金额' : '',
-    statusAt === -1 ? '状态' : '',
+    customerAt === -1 ? i18n.t('orders.fields.customer') : '',
+    productAt === -1 ? i18n.t('orders.fields.product') : '',
+    amountAt === -1 ? i18n.t('orders.fields.amount') : '',
+    statusAt === -1 ? i18n.t('orders.fields.status') : '',
   ].filter(Boolean);
   if (missing.length > 0) {
-    return { rows: [], errors: [`缺少必需的列：${missing.join('、')}。`] };
+    return { rows: [], errors: [i18n.t('orders.csv.missingColumns', { columns: list(missing) })] };
   }
 
   const rows: OrderImport[] = [];
@@ -109,36 +155,33 @@ export function parseOrderCsv(text: string): ParsedOrderCsv {
     const id = idAt >= 0 ? cells[idAt]?.trim() : '';
     const customer = cells[customerAt]?.trim() ?? '';
     const product = cells[productAt]?.trim() ?? '';
-    const amount = Number((cells[amountAt] ?? '').replace(/[¥￥,\s]/g, ''));
+    // Currency signs and group separators are dropped: ¥, the full-width ￥ (U+FFE5), commas and spaces.
+    const amount = Number((cells[amountAt] ?? '').replace(/[¥\uFFE5,\s]/g, ''));
     const rawStatus = (cells[statusAt] ?? '').trim();
-    const status = (
-      Object.hasOwn(ORDER_STATUS, rawStatus)
-        ? rawStatus
-        : Object.keys(ORDER_STATUS).find((key) => ORDER_STATUS[key as OrderStatus].label === rawStatus)
-    ) as OrderStatus | undefined;
+    const status = statusFromCell(rawStatus);
     const issues: string[] = [];
     if (!customer) {
-      issues.push('客户为空');
+      issues.push(i18n.t('orders.csv.issues.customerEmpty'));
     }
     if (!product) {
-      issues.push('商品为空');
+      issues.push(i18n.t('orders.csv.issues.productEmpty'));
     }
     if (!Number.isFinite(amount) || amount <= 0) {
-      issues.push('金额无效');
+      issues.push(i18n.t('orders.csv.issues.amountInvalid'));
     }
     if (!status) {
-      issues.push('状态无法识别');
+      issues.push(i18n.t('orders.csv.issues.statusUnknown'));
     }
     let createdAt: number | undefined;
     const rawCreatedAt = createdAtAt >= 0 ? (cells[createdAtAt] ?? '').trim() : '';
     if (rawCreatedAt) {
       createdAt = new Date(rawCreatedAt.includes('T') ? rawCreatedAt : rawCreatedAt.replace(' ', 'T')).getTime();
       if (Number.isNaN(createdAt)) {
-        issues.push('创建时间无效');
+        issues.push(i18n.t('orders.csv.issues.createdAtInvalid'));
       }
     }
     if (issues.length > 0 || !status) {
-      errors.push(`第 ${line} 行：${issues.join('，')}。`);
+      errors.push(i18n.t('orders.csv.row', { line, issues: list(issues) }));
       continue;
     }
     rows.push({ id: id || undefined, customer, product, amount, status, createdAt });

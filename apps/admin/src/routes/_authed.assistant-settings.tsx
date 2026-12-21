@@ -1,3 +1,5 @@
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute } from '@tanstack/react-router';
 import { Checkbox } from '@tuuject/koi-react/checkbox';
 import { Input } from '@tuuject/koi-react/input';
 import { PageHeader } from '@tuuject/koi-react/page-header';
@@ -7,23 +9,29 @@ import { Skeleton } from '@tuuject/koi-react/skeleton';
 import { css } from '@tuuject/koi-react/styled-system/css';
 import { Switch } from '@tuuject/koi-react/switch';
 import { Textarea } from '@tuuject/koi-react/textarea';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
 import { Controller, useForm, useFormContext, useWatch } from 'react-hook-form';
-import { FormField } from '../components/sectioned-form/FormField';
+import { useTranslation } from 'react-i18next';
+import { FormField, HiddenFormFields } from '../components/sectioned-form/FormField';
 import { FormSection } from '../components/sectioned-form/FormSection';
 import { SectionedForm } from '../components/sectioned-form/SectionedForm';
 import { type AssistantSettings, fetchAssistantSettings, saveAssistantSettings } from '../mock/api';
 
 export const Route = createFileRoute('/_authed/assistant-settings')({
-  staticData: { title: '助手配置' },
+  staticData: { titleKey: 'assistantSettings' },
   component: AssistantSettingsPage,
 });
 
 const QUERY_KEY = ['assistant-settings'] as const;
 
+// Limits shared by the validators and the text that states them.
+const NAME_MAX_LENGTH = 20;
+const TEMPERATURE = { min: 0, max: 2 };
+const MAX_TOKENS = { min: 64, max: 4096 };
+const TIMEOUT_SECONDS = { min: 5, max: 120 };
+
 function AssistantSettingsPage() {
+  const { t } = useTranslation();
   const { data } = useQuery({ queryKey: QUERY_KEY, queryFn: fetchAssistantSettings });
   const [failSaves, setFailSaves] = useState(false);
 
@@ -31,10 +39,10 @@ function AssistantSettingsPage() {
     // Capped like the other form pages, wide enough for the section list beside the form.
     <div className={css({ maxWidth: '960px', marginInline: 'auto' })}>
       <PageHeader
-        title="助手配置"
+        title={t('titles.assistantSettings')}
         actions={
           // A demo control, outside the form: it applies at once and is never part of the saved settings.
-          <Switch label="模拟保存失败" checked={failSaves} onCheckedChange={setFailSaves} />
+          <Switch label={t('assistantSettings.simulateFailure')} checked={failSaves} onCheckedChange={setFailSaves} />
         }
       />
       {data ? (
@@ -50,6 +58,7 @@ function AssistantSettingsPage() {
 
 /** Mounted once the settings have loaded, so they are the form's first baseline (no effect to reset into). */
 function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSettings; failSaves: boolean }) {
+  const { t } = useTranslation();
   const queryClient = useQueryClient();
   const form = useForm<AssistantSettings>({
     mode: 'onTouched',
@@ -66,58 +75,93 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
     return saved;
   };
 
+  // Validators only pass or fail; each FormField words the failure by its type when rendering (errorMessages), so
+  // an error already on screen follows a language switch.
   return (
     <SectionedForm form={form} onSubmit={save}>
-      <FormSection id="profile" title="常规设置" description="客户在会话里看到的助手信息。">
-        <FormField name="profile.name" label="助手名称" help="显示在会话窗口顶部，最多 20 个字">
+      <FormSection
+        id="profile"
+        title={t('assistantSettings.profile.title')}
+        description={t('assistantSettings.profile.intro')}
+      >
+        <FormField
+          name="profile.name"
+          label={t('assistantSettings.profile.name.label')}
+          help={t('assistantSettings.profile.name.help', { count: NAME_MAX_LENGTH })}
+          errorMessages={{
+            required: t('assistantSettings.profile.name.required'),
+            maxLength: t('assistantSettings.profile.name.tooLong', { count: NAME_MAX_LENGTH }),
+          }}
+        >
           <Input
+            dir="auto"
             {...register('profile.name', {
-              validate: (value) => {
-                const name = value.trim();
-                if (!name) {
-                  return '助手名称不能为空';
-                }
-                return name.length <= 20 || '助手名称最多 20 个字';
+              validate: {
+                required: (value) => value.trim() !== '',
+                maxLength: (value) => value.trim().length <= NAME_MAX_LENGTH,
               },
             })}
           />
         </FormField>
-        <FormField name="profile.description" label="简介" optional>
-          <Textarea {...register('profile.description')} rows={3} maxLength={120} />
+        <FormField name="profile.description" label={t('assistantSettings.profile.description.label')} optional>
+          <Textarea dir="auto" {...register('profile.description')} rows={3} maxLength={120} />
         </FormField>
-        <FormField name="profile.language" label="默认语言">
+        <FormField name="profile.language" label={t('assistantSettings.profile.language.label')}>
+          {/* The language the assistant replies in, named in the language the admin reads. */}
           <Select
             {...register('profile.language')}
             options={[
-              { value: 'zh-CN', label: '简体中文' },
-              { value: 'en', label: '英语' },
-              { value: 'ja', label: '日语' },
+              { value: 'zh-CN', label: t('assistantSettings.profile.language.zhCN') },
+              { value: 'en', label: t('assistantSettings.profile.language.en') },
+              { value: 'ja', label: t('assistantSettings.profile.language.ja') },
             ]}
           />
         </FormField>
-        <FormField name="profile.greeting" label="欢迎语" optional help="客户打开会话时自动发送">
-          <Textarea {...register('profile.greeting')} rows={2} maxLength={120} />
+        <FormField
+          name="profile.greeting"
+          label={t('assistantSettings.profile.greeting.label')}
+          optional
+          help={t('assistantSettings.profile.greeting.help')}
+        >
+          <Textarea dir="auto" {...register('profile.greeting')} rows={2} maxLength={120} />
         </FormField>
-        <CheckboxField name="profile.enabled" label="启用助手" description="关闭后，客户在会话里看不到助手入口" />
+        <CheckboxField
+          name="profile.enabled"
+          label={t('assistantSettings.profile.enabled.label')}
+          description={t('assistantSettings.profile.enabled.description')}
+        />
       </FormSection>
 
-      <FormSection id="schedule" title="消息定时" description="按固定时间给订阅的客户推送消息。">
-        <CheckboxField name="schedule.enabled" label="启用定时消息" />
+      <FormSection
+        id="schedule"
+        title={t('assistantSettings.schedule.title')}
+        description={t('assistantSettings.schedule.intro')}
+      >
+        <CheckboxField name="schedule.enabled" label={t('assistantSettings.schedule.enabled.label')} />
         <ScheduleDetails />
       </FormSection>
 
-      <FormSection id="model" title="模型配置" description="生成回复所用的模型和参数。">
-        <FormField name="model.name" label="模型">
+      <FormSection
+        id="model"
+        title={t('assistantSettings.model.title')}
+        description={t('assistantSettings.model.intro')}
+      >
+        <FormField name="model.name" label={t('assistantSettings.model.name.label')}>
           <Select
             {...register('model.name')}
             options={[
-              { value: 'koi-large', label: 'Koi Large（效果优先）' },
-              { value: 'koi-fast', label: 'Koi Fast（速度优先）' },
-              { value: 'koi-mini', label: 'Koi Mini（成本优先）' },
+              { value: 'koi-large', label: t('assistantSettings.model.name.quality', { model: 'Koi Large' }) },
+              { value: 'koi-fast', label: t('assistantSettings.model.name.speed', { model: 'Koi Fast' }) },
+              { value: 'koi-mini', label: t('assistantSettings.model.name.cost', { model: 'Koi Mini' }) },
             ]}
           />
         </FormField>
-        <FormField name="model.temperature" label="温度" help="0 到 2，越高回复越发散">
+        <FormField
+          name="model.temperature"
+          label={t('assistantSettings.model.temperature.label')}
+          help={t('assistantSettings.model.temperature.help', TEMPERATURE)}
+          errorMessages={{ range: t('assistantSettings.model.temperature.range', TEMPERATURE) }}
+        >
           <Input
             type="number"
             step={0.1}
@@ -125,11 +169,18 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
             className={css({ maxWidth: '200px' })}
             {...register('model.temperature', {
               valueAsNumber: true,
-              validate: (value) => (Number.isFinite(value) && value >= 0 && value <= 2) || '温度要在 0 到 2 之间',
+              validate: {
+                range: (value) => Number.isFinite(value) && value >= TEMPERATURE.min && value <= TEMPERATURE.max,
+              },
             })}
           />
         </FormField>
-        <FormField name="model.maxTokens" label="最大回复长度" help="单位是 token，64 到 4096">
+        <FormField
+          name="model.maxTokens"
+          label={t('assistantSettings.model.maxTokens.label')}
+          help={t('assistantSettings.model.maxTokens.help', MAX_TOKENS)}
+          errorMessages={{ range: t('assistantSettings.model.maxTokens.range', MAX_TOKENS) }}
+        >
           <Input
             type="number"
             step={1}
@@ -137,25 +188,35 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
             className={css({ maxWidth: '200px' })}
             {...register('model.maxTokens', {
               valueAsNumber: true,
-              validate: (value) =>
-                (Number.isInteger(value) && value >= 64 && value <= 4096) || '最大回复长度要在 64 到 4096 之间',
+              validate: {
+                range: (value) => Number.isInteger(value) && value >= MAX_TOKENS.min && value <= MAX_TOKENS.max,
+              },
             })}
           />
         </FormField>
-        <FormField name="model.systemPrompt" label="系统提示词" optional>
-          <Textarea {...register('model.systemPrompt')} rows={5} />
+        <FormField name="model.systemPrompt" label={t('assistantSettings.model.systemPrompt.label')} optional>
+          <Textarea dir="auto" {...register('model.systemPrompt')} rows={5} />
         </FormField>
-        <FormField name="model.apiKey" label="API 密钥">
+        <FormField
+          name="model.apiKey"
+          label={t('assistantSettings.model.apiKey.label')}
+          errorMessages={{ required: t('assistantSettings.model.apiKey.required') }}
+        >
           <Input
             type="password"
             autoComplete="off"
-            {...register('model.apiKey', { validate: (value) => value.trim().length > 0 || '请填写 API 密钥' })}
+            dir="ltr"
+            {...register('model.apiKey', { validate: { required: (value) => value.trim().length > 0 } })}
           />
         </FormField>
       </FormSection>
 
-      <FormSection id="access" title="权限" description="谁能使用助手，以及助手能读取哪些数据。">
-        <FormField name="access.visibility" label="可见范围">
+      <FormSection
+        id="access"
+        title={t('assistantSettings.access.title')}
+        description={t('assistantSettings.access.intro')}
+      >
+        <FormField name="access.visibility" label={t('assistantSettings.access.visibility.label')}>
           <Controller
             control={control}
             name="access.visibility"
@@ -164,37 +225,68 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
                 value={field.value}
                 onChange={field.onChange}
                 options={[
-                  { value: 'all', label: '所有成员', description: '登录后台的成员都能使用' },
-                  { value: 'team', label: '客服组', description: '只有客服组成员能使用' },
-                  { value: 'admins', label: '仅管理员', description: '适合试运行阶段' },
+                  {
+                    value: 'all',
+                    label: t('assistantSettings.access.visibility.all.label'),
+                    description: t('assistantSettings.access.visibility.all.description'),
+                  },
+                  {
+                    value: 'team',
+                    label: t('assistantSettings.access.visibility.team.label'),
+                    description: t('assistantSettings.access.visibility.team.description'),
+                  },
+                  {
+                    value: 'admins',
+                    label: t('assistantSettings.access.visibility.admins.label'),
+                    description: t('assistantSettings.access.visibility.admins.description'),
+                  },
                 ]}
               />
             )}
           />
         </FormField>
-        <CheckboxField name="access.readOrders" label="允许读取订单" />
-        <CheckboxField name="access.readCustomers" label="允许读取客户资料" description="包括手机号和收货地址" />
-        <CheckboxField name="access.externalLinks" label="允许发送外部链接" />
+        <CheckboxField name="access.readOrders" label={t('assistantSettings.access.readOrders.label')} />
+        <CheckboxField
+          name="access.readCustomers"
+          label={t('assistantSettings.access.readCustomers.label')}
+          description={t('assistantSettings.access.readCustomers.description')}
+        />
+        <CheckboxField name="access.externalLinks" label={t('assistantSettings.access.externalLinks.label')} />
         <CheckboxField
           name="access.reviewReplies"
-          label="回复先经人工审核"
-          description="助手的回复先进入待审核列表，通过后才发给客户"
+          label={t('assistantSettings.access.reviewReplies.label')}
+          description={t('assistantSettings.access.reviewReplies.description')}
         />
       </FormSection>
 
-      <FormSection id="advanced" title="高级设置" description="接口回调与日志，没有特殊需要可以保持默认。">
-        <FormField name="advanced.webhookUrl" label="回调地址" optional help="会话结束时把摘要推送到这个地址">
+      <FormSection
+        id="advanced"
+        title={t('assistantSettings.advanced.title')}
+        description={t('assistantSettings.advanced.intro')}
+      >
+        <FormField
+          name="advanced.webhookUrl"
+          label={t('assistantSettings.advanced.webhookUrl.label')}
+          optional
+          help={t('assistantSettings.advanced.webhookUrl.help')}
+          errorMessages={{ https: t('assistantSettings.advanced.webhookUrl.invalid') }}
+        >
           <Input
             type="url"
             inputMode="url"
+            dir="ltr"
             placeholder="https://"
             {...register('advanced.webhookUrl', {
-              validate: (value) =>
-                !value.trim() || /^https:\/\/\S+$/.test(value.trim()) || '回调地址要以 https:// 开头',
+              validate: { https: (value) => !value.trim() || /^https:\/\/\S+$/.test(value.trim()) },
             })}
           />
         </FormField>
-        <FormField name="advanced.timeoutSeconds" label="请求超时" help="单位是秒，5 到 120">
+        <FormField
+          name="advanced.timeoutSeconds"
+          label={t('assistantSettings.advanced.timeoutSeconds.label')}
+          help={t('assistantSettings.advanced.timeoutSeconds.help', TIMEOUT_SECONDS)}
+          errorMessages={{ range: t('assistantSettings.advanced.timeoutSeconds.range', TIMEOUT_SECONDS) }}
+        >
           <Input
             type="number"
             step={1}
@@ -202,22 +294,26 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
             className={css({ maxWidth: '200px' })}
             {...register('advanced.timeoutSeconds', {
               valueAsNumber: true,
-              validate: (value) =>
-                (Number.isInteger(value) && value >= 5 && value <= 120) || '请求超时要在 5 到 120 秒之间',
+              validate: {
+                range: (value) =>
+                  Number.isInteger(value) && value >= TIMEOUT_SECONDS.min && value <= TIMEOUT_SECONDS.max,
+              },
             })}
           />
         </FormField>
-        <FormField name="advanced.retries" label="失败重试">
+        <FormField name="advanced.retries" label={t('assistantSettings.advanced.retries.label')}>
           <Select
             {...register('advanced.retries')}
             options={[
-              { value: '0', label: '不重试' },
-              { value: '1', label: '重试 1 次' },
-              { value: '3', label: '重试 3 次' },
+              { value: '0', label: t('assistantSettings.advanced.retries.none') },
+              ...[1, 3].map((count) => ({
+                value: String(count),
+                label: t('assistantSettings.advanced.retries.times', { count }),
+              })),
             ]}
           />
         </FormField>
-        <CheckboxField name="advanced.logging" label="记录会话日志" />
+        <CheckboxField name="advanced.logging" label={t('assistantSettings.advanced.logging.label')} />
         <LogRetention />
       </FormSection>
     </SectionedForm>
@@ -249,16 +345,24 @@ function CheckboxField({ name, label, description }: { name: BooleanPath; label:
 }
 
 // The conditional parts watch only their own switch, so toggling it re-renders just them. Hidden fields keep
-// their values (react-hook-form's default): a hidden change is still unsaved, and the summary still lists it.
+// their values (react-hook-form's default): a hidden change is still unsaved, and the summary still lists it, by
+// the label HiddenFormFields keeps in the current language.
 function ScheduleDetails() {
+  const { t } = useTranslation();
   const { control, register } = useFormContext<AssistantSettings>();
   const enabled = useWatch({ control, name: 'schedule.enabled' });
+  const labels = {
+    'schedule.frequency': t('assistantSettings.schedule.frequency.label'),
+    'schedule.time': t('assistantSettings.schedule.time.label'),
+    'schedule.timezone': t('assistantSettings.schedule.timezone.label'),
+    'schedule.skipHolidays': t('assistantSettings.schedule.skipHolidays.label'),
+  };
   if (!enabled) {
-    return null;
+    return <HiddenFormFields labels={labels} />;
   }
   return (
     <>
-      <FormField name="schedule.frequency" label="发送频率">
+      <FormField name="schedule.frequency" label={labels['schedule.frequency']}>
         <Controller
           control={control}
           name="schedule.frequency"
@@ -268,52 +372,56 @@ function ScheduleDetails() {
               value={field.value}
               onChange={field.onChange}
               options={[
-                { value: 'daily', label: '每天' },
-                { value: 'weekly', label: '每周一' },
-                { value: 'monthly', label: '每月 1 日' },
+                { value: 'daily', label: t('assistantSettings.schedule.frequency.daily') },
+                { value: 'weekly', label: t('assistantSettings.schedule.frequency.weekly') },
+                { value: 'monthly', label: t('assistantSettings.schedule.frequency.monthly') },
               ]}
             />
           )}
         />
       </FormField>
-      <FormField name="schedule.time" label="发送时间">
-        <Input
-          type="time"
-          className={css({ maxWidth: '200px' })}
-          {...register('schedule.time', { required: '请选择发送时间' })}
-        />
+      <FormField
+        name="schedule.time"
+        label={labels['schedule.time']}
+        errorMessages={{ required: t('assistantSettings.schedule.time.required') }}
+      >
+        <Input type="time" className={css({ maxWidth: '200px' })} {...register('schedule.time', { required: true })} />
       </FormField>
-      <FormField name="schedule.timezone" label="时区">
+      <FormField name="schedule.timezone" label={labels['schedule.timezone']}>
         <Select
           {...register('schedule.timezone')}
           options={[
-            { value: 'Asia/Shanghai', label: '北京时间（UTC+8）' },
-            { value: 'Asia/Tokyo', label: '东京时间（UTC+9）' },
-            { value: 'Europe/London', label: '伦敦时间（UTC+0）' },
-            { value: 'America/Los_Angeles', label: '洛杉矶时间（UTC-8）' },
+            { value: 'Asia/Shanghai', label: t('assistantSettings.schedule.timezone.shanghai', { offset: 'UTC+8' }) },
+            { value: 'Asia/Tokyo', label: t('assistantSettings.schedule.timezone.tokyo', { offset: 'UTC+9' }) },
+            { value: 'Europe/London', label: t('assistantSettings.schedule.timezone.london', { offset: 'UTC+0' }) },
+            {
+              value: 'America/Los_Angeles',
+              label: t('assistantSettings.schedule.timezone.losAngeles', { offset: 'UTC-8' }),
+            },
           ]}
         />
       </FormField>
-      <CheckboxField name="schedule.skipHolidays" label="法定节假日不发送" />
+      <CheckboxField name="schedule.skipHolidays" label={labels['schedule.skipHolidays']} />
     </>
   );
 }
 
 function LogRetention() {
+  const { t } = useTranslation();
   const { control, register } = useFormContext<AssistantSettings>();
   const logging = useWatch({ control, name: 'advanced.logging' });
+  const label = t('assistantSettings.advanced.logRetentionDays.label');
   if (!logging) {
-    return null;
+    return <HiddenFormFields labels={{ 'advanced.logRetentionDays': label }} />;
   }
   return (
-    <FormField name="advanced.logRetentionDays" label="日志保留时长">
+    <FormField name="advanced.logRetentionDays" label={label}>
       <Select
         {...register('advanced.logRetentionDays')}
-        options={[
-          { value: '7', label: '7 天' },
-          { value: '30', label: '30 天' },
-          { value: '90', label: '90 天' },
-        ]}
+        options={[7, 30, 90].map((count) => ({
+          value: String(count),
+          label: t('assistantSettings.advanced.logRetentionDays.days', { count }),
+        }))}
       />
     </FormField>
   );

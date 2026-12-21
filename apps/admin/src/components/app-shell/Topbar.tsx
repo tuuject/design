@@ -1,22 +1,25 @@
 import { IconButton } from '@tuuject/koi-react/button';
 import { css } from '@tuuject/koi-react/styled-system/css';
+import { useTranslation } from 'react-i18next';
 import { useUiStore } from '../../stores/ui';
 import { MenuIcon, PanelLeftIcon, RowsIcon } from '../icons';
 import { Brand } from './Brand';
 import { Breadcrumbs } from './Breadcrumbs';
+import { LanguageToggle } from './LanguageToggle';
 import { PageSearch } from './PageSearch';
 import {
   COLUMN_OFFSET,
   CONTENT_MAX_WIDTH,
   HEADER_ROW_HEIGHT,
-  TOP_ROW_CLEAR_LEFT,
-  TOP_ROW_CLEAR_RIGHT,
+  TOP_ROW_CLEAR_END,
+  TOP_ROW_CLEAR_START,
   withTitlebar,
 } from './shared';
 import { ThemeToggle } from './ThemeToggle';
 import { UserMenu } from './UserMenu';
 
 export function Topbar() {
+  const { t } = useTranslation();
   const sidebarCollapsed = useUiStore((st) => st.sidebarCollapsed);
   const navLayout = useUiStore((st) => st.navLayout);
   const toggleSidebar = useUiStore((st) => st.toggleSidebar);
@@ -36,27 +39,27 @@ export function Topbar() {
           width: '100%',
           height: HEADER_ROW_HEIGHT,
           // The window's top strip: clear of cutouts and of window controls drawn over the page.
-          paddingInlineStart: `max(token(spacing.4), ${TOP_ROW_CLEAR_LEFT})`,
-          paddingInlineEnd: `max(token(spacing.4), ${TOP_ROW_CLEAR_RIGHT})`,
-          // From md the sidebar holds the window's left edge, unless a desktop shell runs the header across it
+          paddingInlineStart: `max(token(spacing.4), ${TOP_ROW_CLEAR_START})`,
+          paddingInlineEnd: `max(token(spacing.4), ${TOP_ROW_CLEAR_END})`,
+          // From md the sidebar holds the window's start edge, unless a desktop shell runs the header across it
           // (AppShell): then this row starts at the window edge again and clears the controls there.
-          md: { paddingInlineStart: `max(token(spacing.4), ${withTitlebar(TOP_ROW_CLEAR_LEFT)})` },
+          md: { paddingInlineStart: `max(token(spacing.4), ${withTitlebar(TOP_ROW_CLEAR_START)})` },
           // Same centered column as the nav row and the page content below it: same cap, same 24px inner
-          // padding at md, so the brand and the page's left edge line up. Only when the window is too narrow
+          // padding at md, so the brand and the page's start edge line up. Only when the window is too narrow
           // for the controls to fit beside the column does this row's padding grow past 24px.
           '&[data-narrow=true]': {
             maxWidth: CONTENT_MAX_WIDTH,
             marginInline: 'auto',
             md: {
-              paddingInlineStart: `max(token(spacing.6), calc(${TOP_ROW_CLEAR_LEFT} - ${COLUMN_OFFSET}))`,
-              paddingInlineEnd: `max(token(spacing.6), calc(${TOP_ROW_CLEAR_RIGHT} - ${COLUMN_OFFSET}))`,
+              paddingInlineStart: `max(token(spacing.6), calc(${TOP_ROW_CLEAR_START} - ${COLUMN_OFFSET}))`,
+              paddingInlineEnd: `max(token(spacing.6), calc(${TOP_ROW_CLEAR_END} - ${COLUMN_OFFSET}))`,
             },
           },
         })}
       >
         <IconButton
           icon={<MenuIcon />}
-          label="打开导航"
+          label={t('shell.openNav')}
           size="sm"
           className={css({ display: 'flex', md: { display: 'none' } })}
           onClick={() => setMobileNavOpen(true)}
@@ -85,7 +88,7 @@ export function Topbar() {
         ) : (
           <IconButton
             icon={<PanelLeftIcon />}
-            label={sidebarCollapsed ? '展开侧边栏' : '收起侧边栏'}
+            label={sidebarCollapsed ? t('shell.expandSidebar') : t('shell.collapseSidebar')}
             size="sm"
             aria-expanded={!sidebarCollapsed}
             className={css({ display: 'none', md: { display: 'flex' } })}
@@ -95,10 +98,11 @@ export function Topbar() {
         <Breadcrumbs />
         <div className={css({ flex: '1' })} />
         <PageSearch />
+        <LanguageToggle />
         <ThemeToggle />
         <IconButton
           icon={horizontal ? <PanelLeftIcon /> : <RowsIcon />}
-          label={horizontal ? '切换到侧边导航' : '切换到水平导航'}
+          label={horizontal ? t('shell.toSidebarNav') : t('shell.toHorizontalNav')}
           size="sm"
           className={css({ display: 'none', md: { display: 'flex' } })}
           onClick={() => setNavLayout(horizontal ? 'sidebar' : 'horizontal')}

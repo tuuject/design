@@ -1,7 +1,8 @@
+import { useNavigate } from '@tanstack/react-router';
 import { IconButton } from '@tuuject/koi-react/button';
 import { type CommandEntry, type CommandGroup, CommandPalette } from '@tuuject/koi-react/command-palette';
-import { useNavigate } from '@tanstack/react-router';
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { modShortcutAria, modShortcutLabel, useModShortcut } from '../../hooks/use-mod-shortcut';
 import { createPageSearch, type SearchablePage } from '../../lib/page-search';
 import { NAV_GROUPS, type NavTo } from '../../nav';
@@ -9,21 +10,24 @@ import { useUiStore } from '../../stores/ui';
 import { SearchIcon } from '../icons';
 
 /**
- * Every page in the navigation with the text the search shows and matches, and the search over them. This is where
- * i18n plugs in. The template ships Chinese only, so the text is NAV_GROUPS' own and both are built once, here. With
- * a translator, build the list inside PageSearch from the locale's catalog (each page's title and keywords, its
- * group's title), memoized on the translator, and the search with `useMemo(() => createPageSearch(pages), [pages])`:
- * a language switch then rebuilds the index, and nothing else changes.
+ * Every page in the navigation with the text the search shows and matches (its title and keywords, its group's
+ * title, from the active language's catalog), the search over them and the browse list. Rebuilt only when the
+ * language changes: react-i18next gives `t` a new identity then, so a switch rebuilds the index and nothing else does.
  */
-const PAGES: SearchablePage<NavTo>[] = NAV_GROUPS.flatMap((group) =>
-  group.children.map((page) => ({
-    to: page.to,
-    title: page.title,
-    keywords: page.keywords ?? [],
-    group: group.title,
-  })),
-);
-const searchPages = createPageSearch(PAGES);
+function usePageIndex() {
+  const { t } = useTranslation();
+  return useMemo(() => {
+    const pages: SearchablePage<NavTo>[] = NAV_GROUPS.flatMap((group) =>
+      group.children.map((page) => ({
+        to: page.to,
+        title: t(`nav.pages.${page.page}`),
+        keywords: t(`nav.keywords.${page.page}`, { returnObjects: true }),
+        group: t(`nav.groups.${group.group}`),
+      })),
+    );
+    return { pages, search: createPageSearch(pages), browse: browse(pages) };
+  }, [t]);
+}
 
 /** Nothing typed yet: every page, under its navigation group, in navigation order. */
 function browse(pages: readonly SearchablePage[]): CommandGroup[] {
@@ -39,7 +43,6 @@ function browse(pages: readonly SearchablePage[]): CommandGroup[] {
   }
   return groups;
 }
-const ALL_PAGES = browse(PAGES);
 
 // Marks the palette's own popup. While it fades out it still holds the focus, and that is no reason to ignore the
 // shortcut (another popup holding the focus is: see below).
@@ -53,7 +56,9 @@ const FOCUS_HOLDERS = '[role="dialog"], [role="alertdialog"], [role="menu"], [ro
  * the pages by title, then keywords (lib/page-search.ts); Enter or a click goes to the page.
  */
 export function PageSearch() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
+  const index = usePageIndex();
   // In the store so that a page change (index.tsx), back / forward included, closes it.
   const open = useUiStore((st) => st.pageSearchOpen);
   const setOpen = useUiStore((st) => st.setPageSearchOpen);
@@ -79,17 +84,17 @@ export function PageSearch() {
 
   // A ranked flat list while searching: the group under each title says where the page lives.
   const items: CommandEntry[] = query.trim()
-    ? searchPages(query).map((page) => ({ value: page.to, label: page.title, description: page.group }))
-    : ALL_PAGES;
+    ? index.search(query).map((page) => ({ value: page.to, label: page.title, description: page.group }))
+    : index.browse;
   const shortcut = modShortcutLabel('k');
 
   return (
     <>
       <IconButton
         icon={<SearchIcon />}
-        label="搜索页面"
+        label={t('shell.searchPages')}
         size="sm"
-        title={`搜索页面（${shortcut}）`}
+        title={t('shell.searchPagesWithShortcut', { shortcut })}
         aria-keyshortcuts={modShortcutAria('k')}
         aria-haspopup="dialog"
         onClick={show}
@@ -98,7 +103,7 @@ export function PageSearch() {
         open={open}
         onOpenChange={setOpen}
         className={PALETTE_CLASS}
-        label="搜索页面"
+        label={t('shell.searchPages')}
         items={items}
         // The ranking is Fuse's (lib/page-search.ts), not the palette's substring filter.
         filter={false}
@@ -107,7 +112,7 @@ export function PageSearch() {
         // Rows get no href: onSelect has no event to cancel, so an href row would also follow its real link after
         // this navigate and reload the whole page.
         onSelect={(item) => {
-          const page = PAGES.find((p) => p.to === item.value);
+          const page = index.pages.find((p) => p.to === item.value);
           if (page) {
             navigate({ to: page.to });
           }

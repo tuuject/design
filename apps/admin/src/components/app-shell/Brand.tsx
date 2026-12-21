@@ -1,4 +1,5 @@
 import { css } from '@tuuject/koi-react/styled-system/css';
+import { useTranslation } from 'react-i18next';
 
 const logo = css({
   flexShrink: 0,
@@ -36,6 +37,7 @@ const titleCompact = css({ textStyle: 'body', fontWeight: 'bold', color: 'text',
  * breadcrumbs (NavMenu's horizontal sizing). The subtitle is sidebar-only; the topbar has no room for it.
  */
 export function Brand({ compact = false }: { compact?: boolean }) {
+  const { t } = useTranslation();
   return (
     <div className={css({ display: 'flex', alignItems: 'center', gap: '3', minWidth: '0' })}>
       <span className={compact ? logoCompact : logo}>K</span>
@@ -44,7 +46,9 @@ export function Brand({ compact = false }: { compact?: boolean }) {
         data-brand-text
       >
         <span className={compact ? titleCompact : title}>Koi Admin</span>
-        {compact ? null : <span className={css({ textStyle: 'small', color: 'text-muted' })}>Koi 组件库演示</span>}
+        {compact ? null : (
+          <span className={css({ textStyle: 'small', color: 'text-muted' })}>{t('shell.brandSubtitle')}</span>
+        )}
       </span>
     </div>
   );

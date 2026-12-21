@@ -3,9 +3,10 @@
 // the same scenes the same way.
 //
 // A scenario file is scenarios/<name>.mjs and default-exports an array of
-//   { name, path, viewport?, ui?, only?, steps?: async ({ page, pause }) => {} }
-// - path: where the scene starts ('/dashboard'). Every scene is signed in as the demo account.
-// - viewport: default 1440x900.
+//   { name, path, viewport?, ui?, only?, signedOut?, fullPage?, ready?, steps?: async ({ page, pause }) => {} }
+// - path: where the scene starts ('/dashboard'). Every scene is signed in as the demo account, unless signedOut.
+// - viewport: default 1440x900. fullPage: the still covers the whole scrolled page, not just the viewport.
+// - ready: the selector that says the page has rendered; default 'main h1' (the login page has no <main>).
 // - ui: the persisted shell state (`koi-admin-ui`), e.g. { navLayout: 'horizontal', sidebarCollapsed: true }.
 // - only: 'shot' or 'record' when a scene is only worth one of them; both by default.
 // - steps: drives the page with Playwright before the still is taken / while the video runs. Throwing fails the run,
@@ -19,6 +20,8 @@
 //        KOI_BASE_URL=http://localhost:3000 …    against a server that's already running (yours, or a baseline
 //                                                worktree's); otherwise a dev server is started on port 3199
 //        KOI_CAPTURE_OUT=<dir> …                 another output folder
+//        KOI_LANG=en|de-DE|ar …                  every scene in that UI language (stored preference and browser
+//                                                locale); default zh-CN. Pair it with its own KOI_SHOTS_LABEL
 // The dev server needs the generated styled-system: run `pnpm codegen` (or `pnpm check`) first in a fresh checkout.
 // Exits 1 on a failed step or a console error.
 import { spawn } from 'node:child_process';
@@ -32,9 +35,10 @@ const [mode = 'shots', ...args] = process.argv.slice(2);
 
 // The demo account and a fixed clock: the mock data is generated relative to "now", so a moving clock would change
 // every dashboard number between the before and after shots.
-const USER = { name: 'Koi 管理员', email: 'admin@koi.design', role: '管理员' };
+const USER = { name: 'Koi 管理员', email: 'admin@koi.design', role: 'admin' };
 const NOW = new Date('2026-11-20T10:00:00+08:00');
 const DEFAULT_VIEWPORT = { width: 1440, height: 900 };
+const LANG = process.env.KOI_LANG || 'zh-CN';
 
 if (mode === 'compare') {
   await compare(args[0] ?? 'before', args[1] ?? 'after');
@@ -126,24 +130,27 @@ try {
         const context = await browser.newContext({
           viewport,
           colorScheme: theme,
-          locale: 'zh-CN',
+          locale: LANG,
           timezoneId: 'Asia/Shanghai',
           ...(mode === 'record' ? { recordVideo: { dir: out, size: viewport } } : {}),
         });
         // Seed the session once per context: later navigations in the same scene keep whatever the steps changed.
         await context.addInitScript(
-          ({ user, ui }) => {
+          ({ user, ui, lang }) => {
             if (sessionStorage.getItem('koi-capture-seeded')) {
               return;
             }
             sessionStorage.setItem('koi-capture-seeded', '1');
-            localStorage.setItem('koi-admin-auth', JSON.stringify({ state: { user }, version: 0 }));
+            if (user) {
+              localStorage.setItem('koi-admin-auth', JSON.stringify({ state: { user }, version: 1 }));
+            }
             localStorage.setItem(
               'koi-admin-ui',
               JSON.stringify({ state: { navLayout: 'sidebar', sidebarCollapsed: false, ...ui }, version: 0 }),
             );
+            localStorage.setItem('koi-admin-language', lang);
           },
-          { user: USER, ui: sc.ui ?? {} },
+          { user: sc.signedOut ? null : USER, ui: sc.ui ?? {}, lang: LANG },
         );
         const page = await context.newPage();
         await page.clock.setFixedTime(NOW);
@@ -152,12 +159,17 @@ try {
         page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
         try {
           await page.goto(`${base}${sc.path}`, { waitUntil: 'networkidle' });
-          await page.waitForSelector('main h1');
+          await page.waitForSelector(sc.ready ?? 'main h1');
           await page.evaluate(() => document.fonts.ready);
           await pause(mode === 'record' ? 400 : 200);
           await sc.steps?.({ page, pause });
           await pause(mode === 'record' ? 800 : 300);
-          await page.screenshot({ path: `${target}.png`, animations: 'disabled', caret: 'hide' });
+          await page.screenshot({
+            path: `${target}.png`,
+            animations: 'disabled',
+            caret: 'hide',
+            fullPage: sc.fullPage === true,
+          });
           written.push(`${target}.png`);
         } catch (e) {
           failures.push(`${prefix}/${sc.name} (${theme}): ${e.message.split('\n')[0]}`);

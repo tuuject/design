@@ -10,11 +10,12 @@
 // for a variant key or an object opening, because the formatter moves a trailing comment after `{` down a line; a
 // declaration with its own trailing comment does NOT exempt the next line. The adapter (recipes/headless.ts) is
 // skipped: it names the library's swipe directions, not CSS.
-// Usage: node scripts/check-logical-props.mjs [dir…]   (default: packages/react/src)
+// The Admin template is checked too: it is the reference for building an RTL-ready app on Koi, and it ships Arabic.
+// Usage: node scripts/check-logical-props.mjs [dir-or-file…]   (default: packages/react/src apps/admin/src)
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, normalize } from 'node:path';
 
-const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['packages/react/src'];
+const dirs = process.argv.slice(2).length ? process.argv.slice(2) : ['packages/react/src', 'apps/admin/src'];
 const ADAPTER = normalize('packages/react/src/recipes/headless.ts');
 
 // A quoted key (`'left': 0`) is the same declaration as `left: 0`, so every key rule allows the quotes.
@@ -62,10 +63,13 @@ const RULES = [
 ];
 
 const files = [];
-const walk = (d) => {
-  for (const f of readdirSync(d)) {
-    const p = join(d, f);
-    statSync(p).isDirectory() ? walk(p) : /\.tsx?$/.test(p) && files.push(p);
+const walk = (p) => {
+  if (statSync(p).isDirectory()) {
+    for (const f of readdirSync(p)) {
+      walk(join(p, f));
+    }
+  } else if (/\.tsx?$/.test(p)) {
+    files.push(p);
   }
 };
 dirs.filter(existsSync).forEach(walk);

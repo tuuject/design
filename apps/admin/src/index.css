@@ -33,6 +33,25 @@ body,
   --app-titlebar-height: env(titlebar-area-height, 0px);
   --app-titlebar-inset-left: env(titlebar-area-x, 0px);
   --app-titlebar-inset-right: calc(100cqw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100cqw));
+  /* How far the first header row keeps clear of the controls: traffic lights on the left are reported with their
+     margin on both sides, caption buttons on the right sit flush with the edge and get the row's 8px control gap. */
+  --app-titlebar-clear-left: var(--app-titlebar-inset-left);
+  --app-titlebar-clear-right: calc(var(--app-titlebar-inset-right) + 8px);
+  /* The shell lays out in reading order (the sidebar holds the inline-start edge, the right one in Arabic), but
+     cutouts and window controls sit on physical edges. The shell reads these start / end names, which swap
+     under <html dir="rtl">; the physical ones above stay what a host overrides. */
+  --app-safe-start: var(--app-safe-left);
+  --app-safe-end: var(--app-safe-right);
+  --app-titlebar-inset-start: var(--app-titlebar-inset-left);
+  --app-titlebar-clear-start: var(--app-titlebar-clear-left);
+  --app-titlebar-clear-end: var(--app-titlebar-clear-right);
+}
+:root:dir(rtl) {
+  --app-safe-start: var(--app-safe-right);
+  --app-safe-end: var(--app-safe-left);
+  --app-titlebar-inset-start: var(--app-titlebar-inset-right);
+  --app-titlebar-clear-start: var(--app-titlebar-clear-right);
+  --app-titlebar-clear-end: var(--app-titlebar-clear-left);
 }
 
 /*

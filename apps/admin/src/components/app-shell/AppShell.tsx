@@ -1,5 +1,5 @@
-import { css } from '@tuuject/koi-react/styled-system/css';
 import { Outlet } from '@tanstack/react-router';
+import { css } from '@tuuject/koi-react/styled-system/css';
 import { useCloseMobileNavOnDesktop } from '../../hooks/use-close-mobile-nav-on-desktop';
 import { useMediaQuery } from '../../hooks/use-media-query';
 import { useUiStore } from '../../stores/ui';
@@ -13,8 +13,8 @@ import {
   HEADER_OFFSET,
   HEADER_ROW_PADDING,
   SAFE_BOTTOM,
-  SAFE_LEFT,
-  SAFE_RIGHT,
+  SAFE_END,
+  SAFE_START,
   SAFE_TOP,
   SIDEBAR_OUTER_WIDTH,
   SIDEBAR_OUTER_WIDTH_COLLAPSED,
@@ -73,9 +73,9 @@ export function AppShell() {
             borderBottomStyle: 'solid',
             borderBottomColor: 'divider',
             // In a desktop shell the header is the window's title bar: it reaches back over the sidebar to the
-            // window's left edge, so the controls drawn there (macOS traffic lights) sit in it and the rail keeps
+            // window's start edge, so the controls drawn there (macOS traffic lights) sit in it and the rail keeps
             // its 72px (widening it to 98px to clear them was judged too wide). It follows the sidebar's width with
-            // the same transition, so its left edge stays put while the sidebar collapses. The two margins need
+            // the same transition, so its start edge stays put while the sidebar collapses. The two margins need
             // mutually exclusive selectors: `[data-sidebar]` plus `[data-sidebar=rail]` tie on specificity, and
             // Panda's output order let the generic one win.
             md: {
@@ -97,14 +97,14 @@ export function AppShell() {
             paddingBlockStart: '4',
             // Below md the content spans the window, so every edge but the top (the header holds that) can meet
             // an inset.
-            paddingInlineStart: `max(token(spacing.4), ${SAFE_LEFT})`,
-            paddingInlineEnd: `max(token(spacing.4), ${SAFE_RIGHT})`,
+            paddingInlineStart: `max(token(spacing.4), ${SAFE_START})`,
+            paddingInlineEnd: `max(token(spacing.4), ${SAFE_END})`,
             paddingBlockEnd: `max(token(spacing.4), ${SAFE_BOTTOM})`,
             md: {
               paddingBlockStart: '6',
-              // The sidebar holds the window's left edge (and its inset).
+              // The sidebar holds the window's start edge (and its inset).
               paddingInlineStart: '6',
-              paddingInlineEnd: `max(token(spacing.6), ${SAFE_RIGHT})`,
+              paddingInlineEnd: `max(token(spacing.6), ${SAFE_END})`,
               paddingBlockEnd: `max(token(spacing.6), ${SAFE_BOTTOM})`,
             },
             // The horizontal layout is one centered column: header rows and content line up on the same cap.
@@ -113,8 +113,8 @@ export function AppShell() {
               maxWidth: CONTENT_MAX_WIDTH,
               marginInline: 'auto',
               md: {
-                paddingInlineStart: `max(token(spacing.6), calc(${SAFE_LEFT} - ${COLUMN_OFFSET}))`,
-                paddingInlineEnd: `max(token(spacing.6), calc(${SAFE_RIGHT} - ${COLUMN_OFFSET}))`,
+                paddingInlineStart: `max(token(spacing.6), calc(${SAFE_START} - ${COLUMN_OFFSET}))`,
+                paddingInlineEnd: `max(token(spacing.6), calc(${SAFE_END} - ${COLUMN_OFFSET}))`,
               },
             },
           })}

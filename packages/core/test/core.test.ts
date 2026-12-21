@@ -17,8 +17,9 @@ test('pageList keeps the ends, the current page and its siblings, and marks ever
   assert.deepEqual(pageList(10, 10, 2), [1, '…a', 8, 9, 10]);
 });
 
-test('initials: one CJK character, two Latin initials, a mixed name keeps only its lead', () => {
+test('initials: one CJK or Arabic character, two Latin initials, a mixed name keeps only its lead', () => {
   assert.equal(initials('咕咕'), '咕');
+  assert.equal(initials('ليلى الحسيني'), 'ل', 'Arabic letters join, so one initial (ل + ا would read لا)');
   assert.equal(initials('Ada Lovelace'), 'AL');
   assert.equal(initials('ada'), 'A');
   assert.equal(initials('Koi 管理员'), 'K');

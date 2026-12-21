@@ -1,3 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { Button } from '@tuuject/koi-react/button';
 import { Card } from '@tuuject/koi-react/card';
 import { Input } from '@tuuject/koi-react/input';
@@ -6,11 +7,11 @@ import { PageHeader } from '@tuuject/koi-react/page-header';
 import { SetEditor } from '@tuuject/koi-react/set-editor';
 import { css } from '@tuuject/koi-react/styled-system/css';
 import { useToast } from '@tuuject/koi-react/toast';
-import { createFileRoute } from '@tanstack/react-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 
 export const Route = createFileRoute('/_authed/integration-settings')({
-  staticData: { title: '接入设置' },
+  staticData: { titleKey: 'integrationSettings' },
   component: IntegrationSettingsPage,
 });
 
@@ -22,9 +23,8 @@ const INITIAL_HEADERS: MapEntry<string, string>[] = [
 
 const INITIAL_ORIGINS = ['https://admin.tuu.run', 'https://design.tuu.run'];
 
-const required = (label: string) => (value: string) => (value.trim() === '' ? `${label}不能为空` : undefined);
-
 function IntegrationSettingsPage() {
+  const { t } = useTranslation();
   const toast = useToast();
   const [headers, setHeaders] = useState(INITIAL_HEADERS);
   const [origins, setOrigins] = useState(INITIAL_ORIGINS);
@@ -37,13 +37,18 @@ function IntegrationSettingsPage() {
   const originsReady = origins.every(
     (origin, index) => origin.trim() !== '' && !origins.some((other, i) => i !== index && other === origin),
   );
+  // Built while rendering: the editors validate as they render, so a message on screen follows a language switch.
+  const requireName = (value: string) =>
+    value.trim() === '' ? t('integrationSettings.headers.nameRequired') : undefined;
+  const requireOrigin = (value: string) =>
+    value.trim() === '' ? t('integrationSettings.origins.required') : undefined;
 
   const save = async () => {
     if (!headersReady || !originsReady) {
       toast.toast({
         tone: 'error',
-        title: '还有条目需要修改',
-        description: '重复或为空的条目已经标红，改好后再保存。',
+        title: t('integrationSettings.invalid.title'),
+        description: t('integrationSettings.invalid.description'),
       });
       return;
     }
@@ -53,26 +58,27 @@ function IntegrationSettingsPage() {
     setTimeout(pending.resolve, 600);
     await pending.promise;
     setSaving(false);
-    toast.toast({ tone: 'success', title: '接入设置已保存' });
+    toast.toast({ tone: 'success', title: t('integrationSettings.saved') });
   };
 
   return (
     <div className={css({ maxWidth: '768px', marginInline: 'auto' })}>
-      <PageHeader title="接入设置" description="调用助手接口时使用的请求头和允许的来源" />
+      <PageHeader title={t('titles.integrationSettings')} description={t('integrationSettings.description')} />
       <div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>
-        <Card title="请求头" description="随每次请求发送">
+        <Card title={t('integrationSettings.headers.title')} description={t('integrationSettings.headers.description')}>
           <MapEditor
             value={headers}
             onChange={setHeaders}
             sortable={false}
             createEntry={() => ({ key: '', value: '' })}
-            validateKey={required('名称')}
+            validateKey={requireName}
             renderKey={({ value, onChange, ...field }) => (
               <Input
                 {...field}
                 value={value}
-                placeholder="Key"
-                aria-label="请求头名称"
+                dir="ltr"
+                placeholder={t('integrationSettings.headers.namePlaceholder')}
+                aria-label={t('integrationSettings.headers.nameLabel')}
                 onChange={(event) => onChange(event.currentTarget.value)}
               />
             )}
@@ -80,25 +86,27 @@ function IntegrationSettingsPage() {
               <Input
                 {...field}
                 value={value}
-                placeholder="Value"
-                aria-label="请求头的值"
+                dir="ltr"
+                placeholder={t('integrationSettings.headers.valuePlaceholder')}
+                aria-label={t('integrationSettings.headers.valueLabel')}
                 onChange={(event) => onChange(event.currentTarget.value)}
               />
             )}
           />
         </Card>
-        <Card title="允许来源" description="只有名单里的来源可以调用接口">
+        <Card title={t('integrationSettings.origins.title')} description={t('integrationSettings.origins.description')}>
           <SetEditor
             value={origins}
             onChange={setOrigins}
             createValue={() => ''}
-            validateValue={required('来源')}
+            validateValue={requireOrigin}
             renderValue={({ value, onChange, ...field }) => (
               <Input
                 {...field}
                 value={value}
+                dir="ltr"
                 placeholder="https://example.com"
-                aria-label="允许的来源"
+                aria-label={t('integrationSettings.origins.label')}
                 onChange={(event) => onChange(event.currentTarget.value)}
               />
             )}
@@ -106,7 +114,7 @@ function IntegrationSettingsPage() {
         </Card>
         <div className={css({ display: 'flex', gap: '2' })}>
           <Button type="button" loading={saving} onClick={save}>
-            保存
+            {t('integrationSettings.save')}
           </Button>
           <Button
             type="button"
@@ -117,7 +125,7 @@ function IntegrationSettingsPage() {
               setOrigins(INITIAL_ORIGINS);
             }}
           >
-            重置
+            {t('integrationSettings.reset')}
           </Button>
         </div>
       </div>

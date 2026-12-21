@@ -1,43 +1,46 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { Avatar } from '@tuuject/koi-react/avatar';
 import { Card } from '@tuuject/koi-react/card';
 import { ChatBubble } from '@tuuject/koi-react/chat-bubble';
 import { PageHeader } from '@tuuject/koi-react/page-header';
 import { css } from '@tuuject/koi-react/styled-system/css';
-import { createFileRoute } from '@tanstack/react-router';
+import { Trans, useTranslation } from 'react-i18next';
+import { TechText } from '../components/TechText';
+import type { TranslationCatalog } from '../locales/resources';
 
 export const Route = createFileRoute('/_authed/support')({
-  staticData: { title: '客服会话' },
+  staticData: { titleKey: 'support' },
   component: SupportPage,
 });
+
+type MessageKey = keyof TranslationCatalog['support']['messages'];
 
 interface SupportMessage {
   from: 'customer' | 'agent';
   at: string;
-  text: string;
+  /** `support.messages.<text>`: the conversation is written per language. */
+  text: MessageKey;
 }
 
-const CUSTOMER_NAME = '林晚照';
-const AGENT_NAME = '客服小周';
+const ORDER_ID = 'SO-2410092';
 
 // Static sample conversation: two humans going back and forth about a stuck shipment.
 const MESSAGES: SupportMessage[] = [
-  { from: 'customer', at: '14:02', text: '你好，我上周买的锦鲤抱枕（订单 SO-2410092）显示已发货，但物流三天没动了。' },
-  { from: 'agent', at: '14:05', text: '您好！很抱歉给您带来不便，我马上帮您查一下这条物流记录。' },
-  {
-    from: 'agent',
-    at: '14:08',
-    text: '查到了：包裹在 10 月 21 日到杭州转运中心后漏扫，件还在仓里，今天就安排优先出库，预计明天送达。',
-  },
-  { from: 'customer', at: '14:10', text: '好的，那如果明天还没到呢？' },
-  { from: 'agent', at: '14:11', text: '明天下午还没更新的话您再找我，我们直接给您补发一件，运费我们承担。' },
-  { from: 'customer', at: '14:12', text: '行，麻烦你们了。' },
+  { from: 'customer', at: '14:02', text: 'reportDelay' },
+  { from: 'agent', at: '14:05', text: 'apologize' },
+  { from: 'agent', at: '14:08', text: 'explainDelay' },
+  { from: 'customer', at: '14:10', text: 'askFallback' },
+  { from: 'agent', at: '14:11', text: 'offerReplacement' },
+  { from: 'customer', at: '14:12', text: 'thanks' },
 ];
 
 function MessageRow({ message }: { message: SupportMessage }) {
+  const { t } = useTranslation();
   const received = message.from === 'customer';
-  const name = received ? CUSTOMER_NAME : AGENT_NAME;
+  const customerName = t('support.customerName');
+  const name = received ? customerName : t('support.agentName');
   return (
-    // Customer rows read from the left (avatar + received bubble); the agent sits on the right.
+    // Customer rows start at the inline start (avatar + received bubble); the agent sits at the inline end.
     <div
       className={css({
         display: 'flex',
@@ -46,7 +49,7 @@ function MessageRow({ message }: { message: SupportMessage }) {
         justifyContent: received ? 'flex-start' : 'flex-end',
       })}
     >
-      {received ? <Avatar name={CUSTOMER_NAME} /> : null}
+      {received ? <Avatar name={customerName} /> : null}
       <div
         className={css({
           display: 'flex',
@@ -57,25 +60,31 @@ function MessageRow({ message }: { message: SupportMessage }) {
         })}
       >
         <div className={css({ display: 'flex', gap: '3', textStyle: 'small', color: 'text-muted' })}>
-          <span>{name}</span>
-          <span>{message.at}</span>
+          <span dir="auto">{name}</span>
+          <TechText>{message.at}</TechText>
         </div>
-        <ChatBubble side={received ? 'received' : 'sent'}>{message.text}</ChatBubble>
+        {/* A message reads in its own direction, whatever the page's. */}
+        <ChatBubble side={received ? 'received' : 'sent'} dir="auto">
+          {t(`support.messages.${message.text}`)}
+        </ChatBubble>
       </div>
     </div>
   );
 }
 
 function SupportPage() {
+  const { t } = useTranslation();
   return (
     <div className={css({ maxWidth: '768px', marginInline: 'auto' })}>
-      <PageHeader title="客服会话" />
+      <PageHeader title={t('titles.support')} />
       <Card
-        title={CUSTOMER_NAME}
+        title={<span dir="auto">{t('support.customerName')}</span>}
         description={
           <span className={css({ display: 'inline-flex', gap: '3' })}>
-            <span>订单 SO-2410092</span>
-            <span>已发货</span>
+            <span>
+              <Trans i18nKey="support.order" values={{ id: ORDER_ID }} components={{ tech: <TechText /> }} />
+            </span>
+            <span>{t('orders.status.shipped')}</span>
           </span>
         }
       >

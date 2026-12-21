@@ -1,16 +1,40 @@
 import type { AdminUser } from '../stores/auth';
 
+/**
+ * What the mock server's failures carry: a code, not a sentence, the way a real API reports errors. The UI turns it
+ * into the active language's text (`errors.<code>`, through `lib/errors.ts`), so a failure reads right in every
+ * language and the message follows a language switch.
+ */
+export type ApiErrorCode =
+  | 'customerRequired'
+  | 'productRequired'
+  | 'amountInvalid'
+  | 'statusInvalid'
+  | 'orderNotFound'
+  | 'badCredentials'
+  | 'serverUnavailable';
+
+export class ApiError extends Error {
+  readonly code: ApiErrorCode;
+
+  constructor(code: ApiErrorCode) {
+    super(code);
+    this.name = 'ApiError';
+    this.code = code;
+  }
+}
+
 export type OrderStatus = 'pending' | 'shipped' | 'completed' | 'cancelled';
 
-export const ORDER_STATUS: Record<OrderStatus, { label: string; badge: 'warning' | 'primary' | 'neutral' | 'solid' }> =
-  {
-    pending: { label: '待付款', badge: 'warning' },
-    // Solid, not primary: the orders table lets rows be selected, and a primary badge would vanish into the
-    // selected row's `action-subtle` fill (docs/spec/components/Table.md).
-    shipped: { label: '已发货', badge: 'solid' },
-    completed: { label: '已完成', badge: 'neutral' },
-    cancelled: { label: '已取消', badge: 'neutral' },
-  };
+/** Each status's badge tone. Its name is UI text, in the catalog: `orders.status.<status>`. */
+export const ORDER_STATUS: Record<OrderStatus, { badge: 'warning' | 'primary' | 'neutral' | 'solid' }> = {
+  pending: { badge: 'warning' },
+  // Solid, not primary: the orders table lets rows be selected, and a primary badge would vanish into the
+  // selected row's `action-subtle` fill (docs/spec/components/Table.md).
+  shipped: { badge: 'solid' },
+  completed: { badge: 'neutral' },
+  cancelled: { badge: 'neutral' },
+};
 
 export interface Order {
   id: string;
@@ -161,16 +185,16 @@ function normalizeDraft(input: OrderDraft): OrderDraft {
   const product = input.product.trim();
   const amount = Number(input.amount);
   if (!customer) {
-    throw new Error('客户名称不能为空。');
+    throw new ApiError('customerRequired');
   }
   if (!product) {
-    throw new Error('商品名称不能为空。');
+    throw new ApiError('productRequired');
   }
   if (!Number.isFinite(amount) || amount <= 0) {
-    throw new Error('金额必须是大于 0 的数字。');
+    throw new ApiError('amountInvalid');
   }
   if (!Object.hasOwn(ORDER_STATUS, input.status)) {
-    throw new Error('订单状态不合法。');
+    throw new ApiError('statusInvalid');
   }
   return { customer, product, amount: Math.round(amount * 100) / 100, status: input.status };
 }
@@ -205,7 +229,7 @@ export async function updateOrder(id: string, input: OrderDraft): Promise<Order>
   await delay(400);
   const index = orders.findIndex((order) => order.id === id);
   if (index === -1) {
-    throw new Error('订单不存在，可能已被删除。');
+    throw new ApiError('orderNotFound');
   }
   const updated: Order = { ...orders[index], ...normalizeDraft(input) };
   orders[index] = updated;
@@ -281,9 +305,9 @@ const DEMO_ACCOUNT = { username: 'admin', password: '123456' };
 export async function mockLogin(username: string, password: string): Promise<AdminUser> {
   await delay(500);
   if (username.trim() !== DEMO_ACCOUNT.username || password !== DEMO_ACCOUNT.password) {
-    throw new Error('用户名或密码不对，请再试试看。');
+    throw new ApiError('badCredentials');
   }
-  return { name: 'Koi 管理员', email: 'admin@koi.design', role: '管理员' };
+  return { name: 'Koi 管理员', email: 'admin@koi.design', role: 'admin' };
 }
 
 /** The assistant settings page (`/assistant-settings`): one nested document, saved whole. */
@@ -360,7 +384,7 @@ export async function saveAssistantSettings(
 ): Promise<AssistantSettings> {
   await delay(1200);
   if (fail) {
-    throw new Error('服务器暂时不可用');
+    throw new ApiError('serverUnavailable');
   }
   const next = structuredClone(input);
   next.profile.name = next.profile.name.trim();

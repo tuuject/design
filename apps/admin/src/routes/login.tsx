@@ -1,25 +1,29 @@
+import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
 import { Alert } from '@tuuject/koi-react/alert';
 import { Button } from '@tuuject/koi-react/button';
 import { Card } from '@tuuject/koi-react/card';
 import { Field } from '@tuuject/koi-react/field';
 import { Input } from '@tuuject/koi-react/input';
 import { css } from '@tuuject/koi-react/styled-system/css';
-import { createFileRoute, redirect, useRouter } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
+import { useTranslation } from 'react-i18next';
+import { LanguageToggle } from '../components/app-shell/LanguageToggle';
 import {
   SAFE_BOTTOM,
-  SAFE_LEFT,
-  SAFE_RIGHT,
+  SAFE_END,
+  SAFE_START,
   SAFE_TOP,
   TITLEBAR_HEIGHT,
-  TOP_ROW_CLEAR_RIGHT,
+  TOP_ROW_CLEAR_END,
 } from '../components/app-shell/shared';
 import { ThemeToggle } from '../components/app-shell/ThemeToggle';
+import { errorMessage } from '../lib/errors';
 import { mockLogin } from '../mock/api';
 import { useAuthStore } from '../stores/auth';
 
 export const Route = createFileRoute('/login')({
-  staticData: { title: '登录' },
+  staticData: { titleKey: 'login' },
   validateSearch: (search: Record<string, unknown>): { redirect?: string } => ({
     // Only in-app paths may be redirected to (no //evil.com or https://).
     redirect: typeof search.redirect === 'string' && search.redirect.startsWith('/') ? search.redirect : undefined,
@@ -38,25 +42,26 @@ interface LoginValues {
 }
 
 function LoginPage() {
+  const { t } = useTranslation();
   const search = Route.useSearch();
   const router = useRouter();
   const login = useAuthStore((st) => st.login);
   const {
     register,
     handleSubmit,
-    setError,
-    clearErrors,
-    formState: { errors, isSubmitting },
+    formState: { isSubmitting },
   } = useForm<LoginValues>({ defaultValues: { username: 'admin', password: '' } });
+  // The error itself, not its text: the message is worked out when rendering, so it follows a language switch.
+  const [failure, setFailure] = useState<unknown>(null);
 
   const submit = handleSubmit(async ({ username, password }) => {
-    clearErrors('root');
+    setFailure(null);
     try {
       const user = await mockLogin(username, password);
       login(user);
       router.history.push(search.redirect ?? '/dashboard');
     } catch (err) {
-      setError('root', { message: err instanceof Error ? err.message : '登录失败，请稍后再试。' });
+      setFailure(err);
     }
   });
 
@@ -67,9 +72,9 @@ function LoginPage() {
         display: 'grid',
         placeItems: 'center',
         paddingBlockStart: `max(token(spacing.4), ${SAFE_TOP})`,
-        paddingInlineEnd: `max(token(spacing.4), ${SAFE_RIGHT})`,
+        paddingInlineEnd: `max(token(spacing.4), ${SAFE_END})`,
         paddingBlockEnd: `max(token(spacing.4), ${SAFE_BOTTOM})`,
-        paddingInlineStart: `max(token(spacing.4), ${SAFE_LEFT})`,
+        paddingInlineStart: `max(token(spacing.4), ${SAFE_START})`,
       })}
     >
       {/* No header here: an empty strip as tall as the window controls (0 in a browser) moves the window. */}
@@ -82,10 +87,13 @@ function LoginPage() {
       <div
         className={css({
           position: 'fixed',
+          display: 'flex',
+          gap: '2',
           top: `max(token(spacing.4), ${SAFE_TOP})`,
-          right: `max(token(spacing.4), ${TOP_ROW_CLEAR_RIGHT})`,
+          insetInlineEnd: `max(token(spacing.4), ${TOP_ROW_CLEAR_END})`,
         })}
       >
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <Card className={css({ width: 'min(400px, 100%)', boxSizing: 'border-box' })}>
@@ -111,23 +119,25 @@ function LoginPage() {
             <h1 className={css({ margin: '0', textStyle: 'heading-2', fontWeight: 'bold', color: 'text' })}>
               Koi Admin
             </h1>
-            <p className={css({ margin: '0', textStyle: 'small', color: 'text-muted' })}>Koi 组件库后台管理模板</p>
+            <p className={css({ margin: '0', textStyle: 'small', color: 'text-muted' })}>{t('login.subtitle')}</p>
           </div>
         </div>
-        {errors.root?.message ? (
+        {failure ? (
           <Alert tone="error" className={css({ marginBlockEnd: '4' })}>
-            {errors.root.message}
+            {errorMessage(failure, t('login.failed'))}
           </Alert>
         ) : null}
         <form className={css({ display: 'flex', flexDirection: 'column', gap: '4' })} onSubmit={submit}>
-          <Field label="用户名">
-            <Input {...register('username')} autoComplete="username" />
+          <Field label={t('login.username')}>
+            {/* An account name is usually Latin (the demo's is `admin`), but could be in any script: it takes the
+                direction of what's typed. */}
+            <Input {...register('username')} autoComplete="username" dir="auto" />
           </Field>
-          <Field label="密码">
+          <Field label={t('login.password')}>
             <Input type="password" {...register('password')} autoComplete="current-password" />
           </Field>
           <Button type="submit" size="lg" fullWidth loading={isSubmitting}>
-            登录
+            {t('login.submit')}
           </Button>
         </form>
         <p
@@ -141,8 +151,8 @@ function LoginPage() {
             gap: '3',
           })}
         >
-          <span>演示账号：admin</span>
-          <span>密码：123456</span>
+          <span>{t('login.demoAccount', { username: 'admin' })}</span>
+          <span>{t('login.demoPassword', { password: '123456' })}</span>
         </p>
       </Card>
     </div>

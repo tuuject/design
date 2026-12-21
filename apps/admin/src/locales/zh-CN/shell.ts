@@ -1,0 +1,20 @@
+/** The app shell: topbar, sidebar, drawer, user menu, page search and the window title. */
+export const shell = {
+  appTitle: 'Koi Admin',
+  pageTitle: '{{title}} - Koi Admin',
+  brandSubtitle: 'Koi 组件库演示',
+  home: '首页',
+  openNav: '打开导航',
+  expandSidebar: '展开侧边栏',
+  collapseSidebar: '收起侧边栏',
+  toSidebarNav: '切换到侧边导航',
+  toHorizontalNav: '切换到水平导航',
+  toLightTheme: '切换到浅色模式',
+  toDarkTheme: '切换到深色模式',
+  switchLanguage: '切换语言',
+  userMenu: '用户菜单',
+  settings: '个人设置',
+  logout: '退出登录',
+  searchPages: '搜索页面',
+  searchPagesWithShortcut: '搜索页面（{{shortcut}}）',
+};

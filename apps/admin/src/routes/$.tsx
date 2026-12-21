@@ -1,13 +1,15 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { Button } from '@tuuject/koi-react/button';
 import { css } from '@tuuject/koi-react/styled-system/css';
-import { createFileRoute } from '@tanstack/react-router';
+import { useTranslation } from 'react-i18next';
 
 export const Route = createFileRoute('/$')({
-  staticData: { title: '页面不存在' },
+  staticData: { titleKey: 'notFound' },
   component: NotFoundPage,
 });
 
 function NotFoundPage() {
+  const { t } = useTranslation();
   return (
     <div
       className={css({
@@ -21,15 +23,13 @@ function NotFoundPage() {
       })}
     >
       <p className={css({ margin: '0', textStyle: 'display', fontWeight: 'bold', color: 'text-brand' })}>404</p>
-      <p className={css({ margin: '0', textStyle: 'body', color: 'text-muted' })}>
-        这个页面不在这里，可能已被移动或删除。
-      </p>
+      <p className={css({ margin: '0', textStyle: 'body', color: 'text-muted' })}>{t('notFound.message')}</p>
       <Button
         onClick={() => {
           window.location.assign('/');
         }}
       >
-        返回首页
+        {t('notFound.backHome')}
       </Button>
     </div>
   );

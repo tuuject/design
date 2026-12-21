@@ -1,7 +1,8 @@
+import { useRouterState } from '@tanstack/react-router';
 import { NavMenu } from '@tuuject/koi-react/nav-menu';
 import { css } from '@tuuject/koi-react/styled-system/css';
-import { useRouterState } from '@tanstack/react-router';
-import { COLUMN_OFFSET, CONTENT_MAX_WIDTH, HEADER_ROW_HEIGHT, SAFE_LEFT, SAFE_RIGHT } from './shared';
+import { useTranslation } from 'react-i18next';
+import { COLUMN_OFFSET, CONTENT_MAX_WIDTH, HEADER_ROW_HEIGHT, SAFE_END, SAFE_START } from './shared';
 import { useNavMenu } from './use-nav-menu';
 
 /**
@@ -13,6 +14,7 @@ import { useNavMenu } from './use-nav-menu';
  */
 export function TopNav() {
   const pathname = useRouterState({ select: (st) => st.location.pathname });
+  const { t } = useTranslation();
   const { sections, onSelect } = useNavMenu();
 
   return (
@@ -28,8 +30,8 @@ export function TopNav() {
           display: 'flex',
           // Matches the page content at md: the usual 24px, or more where a side cutout reaches into the column.
           // Below the title-bar strip, so window controls don't concern this row.
-          paddingInlineStart: `max(token(spacing.6), calc(${SAFE_LEFT} - ${COLUMN_OFFSET}))`,
-          paddingInlineEnd: `max(token(spacing.6), calc(${SAFE_RIGHT} - ${COLUMN_OFFSET}))`,
+          paddingInlineStart: `max(token(spacing.6), calc(${SAFE_START} - ${COLUMN_OFFSET}))`,
+          paddingInlineEnd: `max(token(spacing.6), calc(${SAFE_END} - ${COLUMN_OFFSET}))`,
         },
       })}
     >
@@ -37,7 +39,7 @@ export function TopNav() {
         orientation="horizontal"
         sections={sections}
         value={pathname}
-        label="主导航"
+        label={t('koi.navMenu')}
         onSelect={onSelect}
         className={css({ padding: '0' })}
       />

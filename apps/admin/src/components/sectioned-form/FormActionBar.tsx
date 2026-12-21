@@ -4,9 +4,10 @@ import { ErrorIcon, SuccessIcon } from '@tuuject/koi-react/icons';
 import { css, cx } from '@tuuject/koi-react/styled-system/css';
 import { sizes } from '@tuuject/koi-tokens/dimensions';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
+import { SAFE_BOTTOM } from '../app-shell/shared';
 import { ChangeSummary } from './ChangeSummary';
 import type { FieldMark } from './changes';
-import { SAFE_BOTTOM } from '../app-shell/shared';
 import { STICKY_Z_INDEX } from './context';
 import { type FormOutline, isTouch, type SectionEntry } from './outline';
 
@@ -18,11 +19,11 @@ interface FormActionBarProps {
   submitting: boolean;
   /** The last save went through and nothing has changed since. */
   saved: boolean;
-  /** Why the last save failed; the edits are still in the form. */
+  /** Why the last save failed, in the current language; the edits are still in the form. */
   submitError: string | undefined;
   disabled: boolean;
   submitLabel: string;
-  /** Null hides 「放弃更改」. */
+  /** Null hides Discard changes. */
   onDiscard: (() => void) | null;
 }
 
@@ -45,6 +46,7 @@ export function FormActionBar({
   submitLabel,
   onDiscard,
 }: FormActionBarProps) {
+  const { t } = useTranslation();
   const [confirmOpen, setConfirmOpen] = useState(false);
   // Frozen when the dialog opens: the count drops to 0 on discard while the dialog is still fading out.
   const [discardCount, setDiscardCount] = useState(0);
@@ -84,7 +86,9 @@ export function FormActionBar({
           <ChangeSummary outline={outline} sections={sections} dirty={dirty} invalidNames={invalidNames} />
         ) : saved ? null : (
           // Inset like the ghost button's label that replaces it, so the text doesn't jump.
-          <span className={css({ paddingInline: '4', textStyle: 'body', color: 'text-muted' })}>没有未保存的更改</span>
+          <span className={css({ paddingInline: '4', textStyle: 'body', color: 'text-muted' })}>
+            {t('sectionedForm.actionBar.noChanges')}
+          </span>
         )}
         {invalid.length > 0 ? (
           <Button
@@ -93,7 +97,7 @@ export function FormActionBar({
             iconStart={<ErrorIcon />}
             onClick={(event) => outline.goToField(invalid[0].name, { touch: isTouch(event) })}
           >
-            {invalid.length} 项需修正
+            {t('sectionedForm.actionBar.invalid', { count: invalid.length })}
           </Button>
         ) : null}
         {/* Always mounted, so screen readers announce the outcome when it appears. */}
@@ -101,12 +105,12 @@ export function FormActionBar({
           {submitError ? (
             <span className={cx(statusLine, css({ color: 'error-fg' }))}>
               <ErrorIcon size={sizes['icon-sm']} className={css({ flex: 'none' })} />
-              保存失败：{submitError}，修改已保留
+              {t('sectionedForm.actionBar.saveFailed', { error: submitError })}
             </span>
           ) : saved ? (
             <span className={cx(statusLine, css({ color: 'text-muted' }))}>
               <SuccessIcon size={sizes['icon-sm']} className={css({ flex: 'none', color: 'text-brand' })} />
-              所有更改已保存
+              {t('sectionedForm.actionBar.saved')}
             </span>
           ) : null}
         </span>
@@ -122,7 +126,7 @@ export function FormActionBar({
               setConfirmOpen(true);
             }}
           >
-            放弃更改
+            {t('sectionedForm.actionBar.discard')}
           </Button>
         ) : null}
         <Button type="submit" loading={submitting} disabled={dirty.length === 0 || disabled}>
@@ -135,12 +139,12 @@ export function FormActionBar({
         size="sm"
         open={confirmOpen}
         onOpenChange={setConfirmOpen}
-        title="放弃未保存的更改？"
-        description={`${discardCount} 项更改会恢复成上次保存的内容，此操作不可撤销。`}
+        title={t('sectionedForm.discardDialog.title')}
+        description={t('sectionedForm.discardDialog.description', { count: discardCount })}
         footer={
           <>
             <Button variant="ghost" color="secondary" onClick={() => setConfirmOpen(false)}>
-              取消
+              {t('sectionedForm.discardDialog.cancel')}
             </Button>
             <Button
               color="error"
@@ -149,7 +153,7 @@ export function FormActionBar({
                 setConfirmOpen(false);
               }}
             >
-              放弃更改
+              {t('sectionedForm.discardDialog.confirm')}
             </Button>
           </>
         }

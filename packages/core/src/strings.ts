@@ -8,8 +8,12 @@ export const strings = {
   /** A Button's spinner while `loading`. */
   processing: '处理中',
   avatar: '头像',
+  /**
+   * Follows a Field's label with nothing in between, so it brings its own separation: the full-width brackets here
+   * need none, a language that spaces its words starts with a space (" (optional)").
+   */
   optional: '（选填）',
-  /** Read after an external Link. */
+  /** Read after an external Link, straight after its text: like `optional`, it brings its own leading space. */
   opensInNewWindow: '（在新窗口打开）',
   prevPage: '上一页',
   nextPage: '下一页',

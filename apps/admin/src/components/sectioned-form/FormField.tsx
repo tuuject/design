@@ -11,19 +11,27 @@ export interface FormFieldProps extends Omit<FieldProps, 'label' | 'error'> {
   label: string;
   /** The control labels itself (Checkbox): don't repeat the label above it. */
   inlineLabel?: boolean;
+  /**
+   * Error text by react-hook-form error type: a built-in rule (`required`) or a key of a `validate` object whose
+   * validators only return true or false. Worked out when rendering, so an error already on screen follows a language
+   * switch; a validator's own string message is shown when no entry matches.
+   */
+  errorMessages?: Readonly<Record<string, string>>;
 }
 
 /**
  * A Field that the SectionedForm knows about: it is counted when its value changes, listed in the change summary,
  * and can be scrolled to and highlighted. The error comes from react-hook-form by `name`.
  */
-export function FormField({ name, label, inlineLabel, className, ...rest }: FormFieldProps) {
+export function FormField({ name, label, inlineLabel, errorMessages, className, ...rest }: FormFieldProps) {
   const outline = useOutline();
   const sectionId = useSectionId();
   // Scoped to this field, so typing elsewhere doesn't re-render it.
   const { errors } = useFormState({ name });
   // react-hook-form types `get()` through the form's field values; the path is dynamic here, so narrow it.
-  const error = (get(errors, name) as { message?: unknown } | undefined)?.message;
+  const fieldError = get(errors, name) as { type?: unknown; message?: unknown } | undefined;
+  const byType = typeof fieldError?.type === 'string' ? errorMessages?.[fieldError.type] : undefined;
+  const error = byType ?? fieldError?.message;
   const register = useCallback(
     (el: HTMLDivElement) => outline.registerField(name, label, sectionId, el),
     [outline, name, label, sectionId],
@@ -52,4 +60,27 @@ export function FormField({ name, label, inlineLabel, className, ...rest }: Form
       <Field {...rest} label={inlineLabel ? undefined : label} error={typeof error === 'string' ? error : undefined} />
     </div>
   );
+}
+
+/**
+ * Stands in for the FormFields of a part that is hidden right now (a group behind a switch that is off). Renders
+ * nothing visible, but keeps their labels current: if a hidden field still holds an unsaved value, the change
+ * summary names it in the language the page is in now, not the one it was in when the field was hidden. Keyed by
+ * react-hook-form path; render it inside the same FormSection, in place of the hidden fields.
+ */
+export function HiddenFormFields({ labels }: { labels: Readonly<Record<string, string>> }) {
+  return (
+    <>
+      {Object.entries(labels).map(([name, label]) => (
+        <HiddenFormField key={name} name={name} label={label} />
+      ))}
+    </>
+  );
+}
+
+function HiddenFormField({ name, label }: { name: string; label: string }) {
+  const outline = useOutline();
+  const sectionId = useSectionId();
+  const declare = useCallback(() => outline.declareField(name, label, sectionId), [outline, name, label, sectionId]);
+  return <span ref={declare} hidden />;
 }

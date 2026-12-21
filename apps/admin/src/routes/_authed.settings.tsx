@@ -1,3 +1,4 @@
+import { createFileRoute } from '@tanstack/react-router';
 import { Avatar } from '@tuuject/koi-react/avatar';
 import { Badge } from '@tuuject/koi-react/badge';
 import { Button } from '@tuuject/koi-react/button';
@@ -11,12 +12,13 @@ import { css } from '@tuuject/koi-react/styled-system/css';
 import { Switch } from '@tuuject/koi-react/switch';
 import { Textarea } from '@tuuject/koi-react/textarea';
 import { useToast } from '@tuuject/koi-react/toast';
-import { createFileRoute } from '@tanstack/react-router';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { useAuthStore } from '../stores/auth';
+import { useTranslation } from 'react-i18next';
+import { formatNumber } from '../lib/format';
+import { USER_ROLES, type UserRole, useAuthStore } from '../stores/auth';
 
 export const Route = createFileRoute('/_authed/settings')({
-  staticData: { title: '个人设置' },
+  staticData: { titleKey: 'settings' },
   component: SettingsPage,
 });
 
@@ -27,12 +29,13 @@ interface SettingsValues {
   name: string;
   email: string;
   bio: string;
-  role: string;
+  role: UserRole;
   emailNotify: boolean;
   systemNotify: boolean;
 }
 
 function SettingsPage() {
+  const { t } = useTranslation();
   const user = useAuthStore((st) => st.user);
   const login = useAuthStore((st) => st.login);
   const toast = useToast();
@@ -48,7 +51,7 @@ function SettingsPage() {
       name: user?.name ?? '',
       email: user?.email ?? '',
       bio: '',
-      role: 'admin',
+      role: user?.role ?? 'admin',
       emailNotify: true,
       systemNotify: true,
     },
@@ -66,13 +69,13 @@ function SettingsPage() {
     const saved = { ...values, name: values.name.trim() };
     login({ ...user, name: saved.name, email: saved.email });
     reset(saved);
-    toast.toast({ tone: 'success', title: '设置已保存' });
+    toast.toast({ tone: 'success', title: t('settings.saved') });
   });
 
   return (
     <div className={css({ maxWidth: '768px', marginInline: 'auto' })}>
-      <PageHeader title="个人设置" />
-      <Card title="基本资料" className={css({ marginBlockStart: '6' })}>
+      <PageHeader title={t('titles.settings')} />
+      <Card title={t('settings.profile.title')} className={css({ marginBlockStart: '6' })}>
         <div className={css({ display: 'flex', alignItems: 'center', gap: '3', marginBlockEnd: '6' })}>
           <Avatar name={user.name} size="xl" />
           <div
@@ -84,8 +87,10 @@ function SettingsPage() {
               gap: '1',
             })}
           >
-            <span className={css({ textStyle: 'heading-3', fontWeight: 'bold', color: 'text' })}>{user.name}</span>
-            <Badge tone="primary">{user.role}</Badge>
+            <span dir="auto" className={css({ textStyle: 'heading-3', fontWeight: 'bold', color: 'text' })}>
+              {user.name}
+            </span>
+            <Badge tone="primary">{t(`settings.roles.${user.role}.label`)}</Badge>
           </div>
         </div>
         <form
@@ -93,21 +98,30 @@ function SettingsPage() {
           onSubmit={save}
           noValidate
         >
-          <Field label="昵称" required error={errors.name?.message}>
-            <Input {...register('name', { validate: (value) => value.trim().length > 0 || '昵称不能为空' })} />
+          {/* Errors carry no message: the text is looked up when rendering, so a language switch re-translates it. */}
+          <Field
+            label={t('settings.profile.name')}
+            required
+            error={errors.name ? t('settings.profile.nameRequired') : undefined}
+          >
+            <Input {...register('name', { validate: (value) => value.trim().length > 0 })} />
           </Field>
-          <Field label="邮箱" required error={errors.email?.message}>
-            <Input
-              type="email"
-              {...register('email', {
-                pattern: { value: EMAIL_RE, message: '邮箱格式不太对，请检查一下。' },
-              })}
-            />
+          <Field
+            label={t('settings.profile.email')}
+            required
+            error={errors.email ? t('settings.profile.emailInvalid') : undefined}
+          >
+            {/* An address is a technical string: left to right even on a right-to-left page. */}
+            <Input type="email" dir="ltr" {...register('email', { pattern: EMAIL_RE })} />
           </Field>
-          <Field label="个人简介" optional help={`${bio.length} / ${BIO_MAX}`}>
+          <Field
+            label={t('settings.profile.bio')}
+            optional
+            help={`${formatNumber(bio.length)} / ${formatNumber(BIO_MAX)}`}
+          >
             <Textarea {...register('bio')} maxLength={BIO_MAX} rows={4} />
           </Field>
-          <Field label="角色">
+          <Field label={t('settings.profile.role')}>
             <Controller
               control={control}
               name="role"
@@ -116,11 +130,11 @@ function SettingsPage() {
                   orientation="horizontal"
                   value={field.value}
                   onChange={field.onChange}
-                  options={[
-                    { value: 'admin', label: '管理员', description: '全部权限' },
-                    { value: 'ops', label: '运营', description: '订单与内容' },
-                    { value: 'viewer', label: '只读', description: '仅查看' },
-                  ]}
+                  options={USER_ROLES.map((role) => ({
+                    value: role,
+                    label: t(`settings.roles.${role}.label`),
+                    description: t(`settings.roles.${role}.description`),
+                  }))}
                 />
               )}
             />
@@ -130,8 +144,8 @@ function SettingsPage() {
             name="emailNotify"
             render={({ field }) => (
               <Checkbox
-                label="邮件通知"
-                description="订单状态变化时发送邮件"
+                label={t('settings.notifications.email')}
+                description={t('settings.notifications.emailDescription')}
                 checked={field.value}
                 onCheckedChange={field.onChange}
               />
@@ -141,15 +155,19 @@ function SettingsPage() {
             control={control}
             name="systemNotify"
             render={({ field }) => (
-              <Switch label="接收系统通知" checked={field.value} onCheckedChange={field.onChange} />
+              <Switch
+                label={t('settings.notifications.system')}
+                checked={field.value}
+                onCheckedChange={field.onChange}
+              />
             )}
           />
           <div className={css({ display: 'flex', gap: '2', marginBlockStart: '2' })}>
             <Button type="submit" loading={isSubmitting}>
-              保存更改
+              {t('settings.actions.save')}
             </Button>
             <Button type="button" variant="ghost" color="secondary" onClick={() => reset()}>
-              重置
+              {t('settings.actions.reset')}
             </Button>
           </div>
         </form>

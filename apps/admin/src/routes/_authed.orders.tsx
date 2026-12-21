@@ -1,3 +1,5 @@
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { createFileRoute } from '@tanstack/react-router';
 import { Badge } from '@tuuject/koi-react/badge';
 import { Button, IconButton } from '@tuuject/koi-react/button';
 import { Dialog } from '@tuuject/koi-react/dialog';
@@ -7,13 +9,14 @@ import { Pagination } from '@tuuject/koi-react/pagination';
 import { Select } from '@tuuject/koi-react/select';
 import { css } from '@tuuject/koi-react/styled-system/css';
 import { useToast } from '@tuuject/koi-react/toast';
-import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createFileRoute } from '@tanstack/react-router';
 import { type ChangeEvent, useRef, useState } from 'react';
+import { Trans, useTranslation } from 'react-i18next';
 import { DownloadIcon, EditIcon, PlusIcon, RefreshIcon, TrashIcon, UploadIcon } from '../components/icons';
 import { OrderFormDialog } from '../components/orders/OrderFormDialog';
 import { OrderSearchForm } from '../components/orders/OrderSearchForm';
 import { OrderTable } from '../components/orders/OrderTable';
+import { TechText } from '../components/TechText';
+import { errorMessage } from '../lib/errors';
 import { formatDateTimeFull, formatMoney } from '../lib/format';
 import { ordersToCsv, parseOrderCsv } from '../lib/order-csv';
 import {
@@ -39,7 +42,8 @@ import {
 const PAGE_SIZES = [10, 20, 50] as const;
 type PageSize = (typeof PAGE_SIZES)[number];
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-const MAX_IMPORT_BYTES = 2 * 1024 * 1024;
+const MAX_IMPORT_MEGABYTES = 2;
+const MAX_IMPORT_BYTES = MAX_IMPORT_MEGABYTES * 1024 * 1024;
 
 interface OrdersSearch {
   id?: string;
@@ -60,7 +64,7 @@ const readText = (value: unknown) => {
 };
 
 export const Route = createFileRoute('/_authed/orders')({
-  staticData: { title: '订单管理' },
+  staticData: { titleKey: 'orders' },
   validateSearch: (search: Record<string, unknown>): OrdersSearch => {
     const rawPage = Number.parseInt(String(search.page ?? '1'), 10);
     const rawPageSize = Number.parseInt(String(search.pageSize ?? PAGE_SIZES[0]), 10);
@@ -87,6 +91,7 @@ const s = {
 };
 
 function OrdersPage() {
+  const { t, i18n } = useTranslation();
   const search = Route.useSearch();
   const navigate = Route.useNavigate();
   const toast = useToast();
@@ -217,12 +222,12 @@ function OrdersPage() {
       }
       await invalidateOrderData();
       setFormOpen(false);
-      toast.toast({ tone: 'success', title: editing ? '订单已更新' : '订单已创建' });
+      toast.toast({ tone: 'success', title: editing ? t('orders.toast.updated') : t('orders.toast.created') });
     } catch (error) {
       toast.toast({
         tone: 'error',
-        title: '保存失败',
-        description: error instanceof Error ? error.message : '请稍后再试。',
+        title: t('orders.toast.saveFailed'),
+        description: errorMessage(error, t('orders.toast.tryLater')),
       });
     }
   };
@@ -249,13 +254,13 @@ function OrdersPage() {
         navigate({ search: (previous) => ({ ...previous, page: search.page - 1 }), replace: true });
       }
       setDeleteOpen(false);
-      toast.toast({ tone: 'success', title: ids.length > 1 ? `已删除 ${ids.length} 个订单` : '订单已删除' });
+      toast.toast({ tone: 'success', title: t('orders.toast.deleted', { count: ids.length }) });
     } catch (error) {
       setDeleting(false);
       toast.toast({
         tone: 'error',
-        title: '删除失败',
-        description: error instanceof Error ? error.message : '请稍后再试。',
+        title: t('orders.toast.deleteFailed'),
+        description: errorMessage(error, t('orders.toast.tryLater')),
       });
     }
   };
@@ -268,7 +273,14 @@ function OrdersPage() {
       return;
     }
     if (file.size > MAX_IMPORT_BYTES) {
-      toast.toast({ tone: 'error', title: '文件太大', description: '请选择 2MB 以内的 CSV 文件。' });
+      const size = new Intl.NumberFormat(i18n.language, { style: 'unit', unit: 'megabyte' }).format(
+        MAX_IMPORT_MEGABYTES,
+      );
+      toast.toast({
+        tone: 'error',
+        title: t('orders.import.tooLarge'),
+        description: t('orders.import.tooLargeHint', { size }),
+      });
       return;
     }
     setImporting(true);
@@ -277,26 +289,31 @@ function OrdersPage() {
       if (parsed.rows.length === 0) {
         toast.toast({
           tone: 'error',
-          title: '导入失败',
-          description: parsed.errors[0] ?? '文件里没有可导入的订单。',
+          title: t('orders.import.failed'),
+          description: parsed.errors[0] ?? t('orders.import.noRows'),
         });
         return;
       }
       const result = await importOrders(parsed.rows);
       await invalidateOrderData();
       clearSelection();
-      const summary = `新增 ${result.inserted} 条，更新 ${result.updated} 条。`;
+      const summary = t('orders.import.summary', {
+        added: t('orders.import.added', { count: result.inserted }),
+        updated: t('orders.import.updated', { count: result.updated }),
+      });
       toast.toast({
         tone: parsed.errors.length > 0 ? 'warning' : 'success',
-        title: '导入完成',
+        title: t('orders.import.done'),
         description:
-          parsed.errors.length > 0 ? `${summary} 跳过 ${parsed.errors.length} 行：${parsed.errors[0]}` : summary,
+          parsed.errors.length > 0
+            ? `${summary} ${t('orders.import.skipped', { count: parsed.errors.length, error: parsed.errors[0] })}`
+            : summary,
       });
     } catch (error) {
       toast.toast({
         tone: 'error',
-        title: '导入失败',
-        description: error instanceof Error ? error.message : '请检查文件格式。',
+        title: t('orders.import.failed'),
+        description: errorMessage(error, t('orders.import.checkFormat')),
       });
     } finally {
       setImporting(false);
@@ -308,7 +325,7 @@ function OrdersPage() {
     try {
       const all = await fetchAllOrders(apiFilters);
       if (all.length === 0) {
-        toast.toast({ tone: 'warning', title: '没有可导出的订单' });
+        toast.toast({ tone: 'warning', title: t('orders.export.empty') });
         return;
       }
       const url = URL.createObjectURL(new Blob([ordersToCsv(all)], { type: 'text/csv;charset=utf-8' }));
@@ -320,12 +337,12 @@ function OrdersPage() {
       link.click();
       link.remove();
       setTimeout(() => URL.revokeObjectURL(url), 0);
-      toast.toast({ tone: 'success', title: `已导出 ${all.length} 条订单` });
+      toast.toast({ tone: 'success', title: t('orders.export.done', { count: all.length }) });
     } catch (error) {
       toast.toast({
         tone: 'error',
-        title: '导出失败',
-        description: error instanceof Error ? error.message : '请稍后再试。',
+        title: t('orders.export.failed'),
+        description: errorMessage(error, t('orders.toast.tryLater')),
       });
     } finally {
       setExporting(false);
@@ -334,7 +351,7 @@ function OrdersPage() {
 
   return (
     <div>
-      <PageHeader title="订单管理" />
+      <PageHeader title={t('titles.orders')} />
       <OrderSearchForm value={filters} onSearch={applyFilters} onReset={resetFilters} />
       <div
         className={css({
@@ -348,7 +365,7 @@ function OrdersPage() {
       >
         <div className={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2' })}>
           <Button variant="outline" iconStart={<PlusIcon />} onClick={openCreate}>
-            新增
+            {t('orders.actions.create')}
           </Button>
           <Button
             variant="outline"
@@ -357,7 +374,7 @@ function OrdersPage() {
             disabled={loading || !editingSelection}
             onClick={() => editingSelection && openEdit(editingSelection)}
           >
-            修改
+            {t('orders.actions.edit')}
           </Button>
           <Button
             variant="outline"
@@ -366,7 +383,7 @@ function OrdersPage() {
             disabled={loading || selectedOrders.length === 0}
             onClick={() => openDelete(selectedOrders)}
           >
-            删除
+            {t('orders.actions.delete')}
           </Button>
           <Button
             variant="outline"
@@ -375,7 +392,7 @@ function OrdersPage() {
             loading={importing}
             onClick={() => fileInput.current?.click()}
           >
-            导入
+            {t('orders.actions.import')}
           </Button>
           <Button
             variant="outline"
@@ -385,16 +402,18 @@ function OrdersPage() {
             disabled={data?.total === 0}
             onClick={exportCsv}
           >
-            导出
+            {t('orders.actions.export')}
           </Button>
           <input ref={fileInput} type="file" accept=".csv,text/csv" hidden onChange={importCsv} />
         </div>
         <div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
           {selectedOrders.length > 0 ? (
-            <span className={css({ textStyle: 'small', color: 'text-muted' })}>已选 {selectedOrders.length} 条</span>
+            <span className={css({ textStyle: 'small', color: 'text-muted' })}>
+              {t('orders.list.selected', { count: selectedOrders.length })}
+            </span>
           ) : null}
           <IconButton
-            label="刷新列表"
+            label={t('orders.actions.refresh')}
             icon={<RefreshIcon />}
             disabled={isFetching}
             onClick={() => {
@@ -416,13 +435,10 @@ function OrdersPage() {
           onEdit={openEdit}
           onDelete={(order) => openDelete([order])}
           empty={
-            <>
-              没有找到匹配的订单，换个条件或
-              <Button variant="ghost" color="secondary" size="sm" onClick={resetFilters}>
-                重置筛选
-              </Button>
-              试试。
-            </>
+            <Trans
+              i18nKey="orders.list.empty"
+              components={{ reset: <Button variant="ghost" color="secondary" size="sm" onClick={resetFilters} /> }}
+            />
           }
         />
         <div
@@ -437,14 +453,17 @@ function OrdersPage() {
         >
           <div className={css({ display: 'flex', alignItems: 'center', gap: '3' })}>
             <span className={css({ textStyle: 'small', color: 'text-muted' })}>
-              {data ? `共 ${data.total} 条` : '加载中……'}
+              {data ? t('orders.pager.total', { count: data.total }) : t('orders.pager.loading')}
             </span>
             <Select
-              aria-label="每页条数"
+              aria-label={t('orders.pager.pageSizeLabel')}
               className={css({ width: 'auto', minWidth: 'control-lg', flex: 'none' })}
               value={String(search.pageSize)}
               onChange={(event) => changePageSize(Number(event.target.value) as PageSize)}
-              options={PAGE_SIZES.map((size) => ({ value: String(size), label: `${size}条/页` }))}
+              options={PAGE_SIZES.map((size) => ({
+                value: String(size),
+                label: t('orders.pager.pageSize', { count: size }),
+              }))}
             />
           </div>
           <div className={css({ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '3' })}>
@@ -459,19 +478,26 @@ function OrdersPage() {
                 }
               }}
             >
-              <span className={css({ textStyle: 'small', color: 'text-muted' })}>前往</span>
-              <Input
+              {/* Keyed on the page, so the input starts over from the current page after any page change. */}
+              <Trans
                 key={search.page}
-                name="page"
-                type="number"
-                inputMode="numeric"
-                min={1}
-                max={pageCount}
-                defaultValue={search.page}
-                aria-label="跳转到页码"
-                className={css({ width: 'control-lg', flex: 'none' })}
+                i18nKey="orders.pager.jump"
+                components={{
+                  text: <span className={css({ textStyle: 'small', color: 'text-muted' })} />,
+                  page: (
+                    <Input
+                      name="page"
+                      type="number"
+                      inputMode="numeric"
+                      min={1}
+                      max={pageCount}
+                      defaultValue={search.page}
+                      aria-label={t('orders.pager.jumpLabel')}
+                      className={css({ width: 'control-lg', flex: 'none' })}
+                    />
+                  ),
+                }}
               />
-              <span className={css({ textStyle: 'small', color: 'text-muted' })}>页</span>
             </form>
           </div>
         </div>
@@ -488,11 +514,15 @@ function OrdersPage() {
       <Dialog
         open={detailOpen}
         onOpenChange={setDetailOpen}
-        title={detail ? `订单 ${detail.id}` : undefined}
+        title={
+          detail ? (
+            <Trans i18nKey="orders.detail.title" values={{ id: detail.id }} components={{ tech: <TechText /> }} />
+          ) : undefined
+        }
         size="sm"
         footer={
           <Button variant="ghost" color="secondary" onClick={() => setDetailOpen(false)}>
-            关闭
+            {t('orders.actions.close')}
           </Button>
         }
       >
@@ -506,18 +536,24 @@ function OrdersPage() {
               textStyle: 'body',
             })}
           >
-            <dt className={s.detailLabel}>客户</dt>
-            <dd className={s.detailValue}>{detail.customer}</dd>
-            <dt className={s.detailLabel}>商品</dt>
-            <dd className={s.detailValue}>{detail.product}</dd>
-            <dt className={s.detailLabel}>金额</dt>
-            <dd className={s.detailValue}>{formatMoney(detail.amount)}</dd>
-            <dt className={s.detailLabel}>状态</dt>
+            <dt className={s.detailLabel}>{t('orders.fields.customer')}</dt>
             <dd className={s.detailValue}>
-              <Badge tone={ORDER_STATUS[detail.status].badge}>{ORDER_STATUS[detail.status].label}</Badge>
+              <span dir="auto">{detail.customer}</span>
             </dd>
-            <dt className={s.detailLabel}>创建时间</dt>
-            <dd className={s.detailValue}>{formatDateTimeFull(detail.createdAt)}</dd>
+            <dt className={s.detailLabel}>{t('orders.fields.product')}</dt>
+            <dd className={s.detailValue}>
+              <span dir="auto">{detail.product}</span>
+            </dd>
+            <dt className={s.detailLabel}>{t('orders.fields.amount')}</dt>
+            <dd className={s.detailValue}>{formatMoney(detail.amount)}</dd>
+            <dt className={s.detailLabel}>{t('orders.fields.status')}</dt>
+            <dd className={s.detailValue}>
+              <Badge tone={ORDER_STATUS[detail.status].badge}>{t(`orders.status.${detail.status}`)}</Badge>
+            </dd>
+            <dt className={s.detailLabel}>{t('orders.fields.createdAt')}</dt>
+            <dd className={s.detailValue}>
+              <TechText>{formatDateTimeFull(detail.createdAt)}</TechText>
+            </dd>
           </dl>
         ) : null}
       </Dialog>
@@ -532,19 +568,25 @@ function OrdersPage() {
           }
           setDeleteOpen(next);
         }}
-        title={deleteTargets.length > 1 ? `删除 ${deleteTargets.length} 个订单` : '删除订单'}
+        title={t('orders.deleteDialog.title', { count: deleteTargets.length })}
         description={
-          deleteTargets.length === 1
-            ? `确定删除订单 ${deleteTargets[0].id}（${deleteTargets[0].customer}）吗？此操作不可撤销。`
-            : `确定删除选中的 ${deleteTargets.length} 个订单吗？此操作不可撤销。`
+          deleteTargets.length === 1 ? (
+            <Trans
+              i18nKey="orders.deleteDialog.confirmOne"
+              values={{ id: deleteTargets[0].id, customer: deleteTargets[0].customer }}
+              components={{ tech: <TechText />, customer: <span dir="auto" /> }}
+            />
+          ) : (
+            t('orders.deleteDialog.confirm', { count: deleteTargets.length })
+          )
         }
         footer={
           <>
             <Button variant="ghost" color="secondary" disabled={deleting} onClick={() => setDeleteOpen(false)}>
-              取消
+              {t('orders.actions.cancel')}
             </Button>
             <Button color="error" loading={deleting} onClick={confirmDelete}>
-              删除
+              {t('orders.actions.delete')}
             </Button>
           </>
         }

@@ -2,6 +2,9 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createRouter, RouterProvider } from '@tanstack/react-router';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { LocalizedKoi } from './components/LocalizedKoi';
+// Before the first render: picks the language and sets <html lang dir>.
+import './lib/i18n';
 import { routeTree } from './routeTree.gen';
 import { useUiStore } from './stores/ui';
 // ChillRoundF subsets; only fetched when <html data-font="chill"> (theme-init handles the attribute).
@@ -37,8 +40,10 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <RouterProvider router={router} />
-    </QueryClientProvider>
+    <LocalizedKoi>
+      <QueryClientProvider client={queryClient}>
+        <RouterProvider router={router} />
+      </QueryClientProvider>
+    </LocalizedKoi>
   </StrictMode>,
 );

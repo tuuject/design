@@ -127,6 +127,11 @@ export class PageOutline {
 
   /** Ref callback body for the layout root: starts the scrollspy, and stops it on unmount. */
   attach(root: HTMLElement) {
+    // One outline belongs to one mounted page. A second mount would overwrite `root`, and the first page's cleanup
+    // would then tear down the shared observer and leave the page without a scrollspy.
+    if (this.root && this.root !== root) {
+      throw new Error('A PageOutline can only be attached to one SectionedPage at a time.');
+    }
     this.root = root;
     // The sticky offset differs between the one- and two-column layouts; re-read it when the layout resizes.
     const resize = new ResizeObserver(() => this.observe());

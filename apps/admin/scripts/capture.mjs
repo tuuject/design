@@ -8,6 +8,8 @@
 // - viewport: default 1440x900. fullPage: the still covers the whole scrolled page, not just the viewport.
 // - ready: the selector that says the page has rendered; default 'main h1' (the login page has no <main>).
 // - ui: the persisted shell state (`koi-admin-ui`), e.g. { navLayout: 'horizontal', sidebarCollapsed: true }.
+// - lang: the UI language for this scene (KOI_LANG by default). A scene that finds or asserts translated text pins
+//   its own language, so a KOI_LANG run of the whole set doesn't break it.
 // - only: 'shot' or 'record' when a scene is only worth one of them; both by default.
 // - steps: drives the page with Playwright before the still is taken / while the video runs. Throwing fails the run,
 //   so a scene can assert what it expects.
@@ -127,10 +129,11 @@ try {
       for (const theme of themes) {
         const target = `${out}/${prefix}-${sc.name}_${theme}`;
         const viewport = sc.viewport ?? DEFAULT_VIEWPORT;
+        const lang = sc.lang ?? LANG;
         const context = await browser.newContext({
           viewport,
           colorScheme: theme,
-          locale: LANG,
+          locale: lang,
           timezoneId: 'Asia/Shanghai',
           ...(mode === 'record' ? { recordVideo: { dir: out, size: viewport } } : {}),
         });
@@ -150,7 +153,7 @@ try {
             );
             localStorage.setItem('koi-admin-language', lang);
           },
-          { user: sc.signedOut ? null : USER, ui: sc.ui ?? {}, lang: LANG },
+          { user: sc.signedOut ? null : USER, ui: sc.ui ?? {}, lang },
         );
         const page = await context.newPage();
         await page.clock.setFixedTime(NOW);

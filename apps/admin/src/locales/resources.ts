@@ -9,6 +9,7 @@ import { nav as navAr } from './ar/nav';
 import { notFound as notFoundAr } from './ar/not-found';
 import { orders as ordersAr } from './ar/orders';
 import { sectionedForm as sectionedFormAr } from './ar/sectioned-form';
+import { sectionedPage as sectionedPageAr } from './ar/sectioned-page';
 import { settings as settingsAr } from './ar/settings';
 import { shell as shellAr } from './ar/shell';
 import { support as supportAr } from './ar/support';
@@ -25,6 +26,7 @@ import { nav as navDe } from './de-DE/nav';
 import { notFound as notFoundDe } from './de-DE/not-found';
 import { orders as ordersDe } from './de-DE/orders';
 import { sectionedForm as sectionedFormDe } from './de-DE/sectioned-form';
+import { sectionedPage as sectionedPageDe } from './de-DE/sectioned-page';
 import { settings as settingsDe } from './de-DE/settings';
 import { shell as shellDe } from './de-DE/shell';
 import { support as supportDe } from './de-DE/support';
@@ -40,6 +42,7 @@ import { nav as navEn } from './en/nav';
 import { notFound as notFoundEn } from './en/not-found';
 import { orders as ordersEn } from './en/orders';
 import { sectionedForm as sectionedFormEn } from './en/sectioned-form';
+import { sectionedPage as sectionedPageEn } from './en/sectioned-page';
 import { settings as settingsEn } from './en/settings';
 import { shell as shellEn } from './en/shell';
 import { support as supportEn } from './en/support';
@@ -55,6 +58,7 @@ import { nav as navZh } from './zh-CN/nav';
 import { notFound as notFoundZh } from './zh-CN/not-found';
 import { orders as ordersZh } from './zh-CN/orders';
 import { sectionedForm as sectionedFormZh } from './zh-CN/sectioned-form';
+import { sectionedPage as sectionedPageZh } from './zh-CN/sectioned-page';
 import { settings as settingsZh } from './zh-CN/settings';
 import { shell as shellZh } from './zh-CN/shell';
 import { support as supportZh } from './zh-CN/support';
@@ -81,6 +85,7 @@ const zhCN = {
   assistantSettings: assistantSettingsZh,
   integrationSettings: integrationSettingsZh,
   sectionedForm: sectionedFormZh,
+  sectionedPage: sectionedPageZh,
 };
 
 const en: Catalog<typeof zhCN> = {
@@ -99,6 +104,7 @@ const en: Catalog<typeof zhCN> = {
   assistantSettings: assistantSettingsEn,
   integrationSettings: integrationSettingsEn,
   sectionedForm: sectionedFormEn,
+  sectionedPage: sectionedPageEn,
 };
 
 const deDE: Catalog<typeof zhCN> = {
@@ -117,6 +123,7 @@ const deDE: Catalog<typeof zhCN> = {
   assistantSettings: assistantSettingsDe,
   integrationSettings: integrationSettingsDe,
   sectionedForm: sectionedFormDe,
+  sectionedPage: sectionedPageDe,
 };
 
 const ar: Catalog<typeof zhCN> = {
@@ -135,6 +142,7 @@ const ar: Catalog<typeof zhCN> = {
   assistantSettings: assistantSettingsAr,
   integrationSettings: integrationSettingsAr,
   sectionedForm: sectionedFormAr,
+  sectionedPage: sectionedPageAr,
 };
 
 export const resources = {

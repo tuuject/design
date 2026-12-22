@@ -34,8 +34,6 @@ export const sectionedForm: Catalog<typeof source> = {
     changed: 'Geändert',
   },
   sectionNav: {
-    label: 'Formularabschnitte',
-    jumpTo: 'Zu Abschnitt springen',
     hasErrors: ', enthält Felder, die korrigiert werden müssen',
     hasChanges: ', enthält ungespeicherte Änderungen',
   },

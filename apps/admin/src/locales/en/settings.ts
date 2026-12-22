@@ -2,7 +2,6 @@ import type { Catalog } from '../catalog';
 import type { settings as source } from '../zh-CN/settings';
 
 export const settings: Catalog<typeof source> = {
-  saved: 'Settings saved',
   profile: {
     title: 'Profile',
     name: 'Display name',
@@ -18,12 +17,9 @@ export const settings: Catalog<typeof source> = {
     viewer: { label: 'Read-only', description: 'View only' },
   },
   notifications: {
+    title: 'Notifications',
     email: 'Email notifications',
     emailDescription: 'Send an email when an order’s status changes',
     system: 'Receive system notifications',
-  },
-  actions: {
-    save: 'Save changes',
-    reset: 'Reset',
   },
 };

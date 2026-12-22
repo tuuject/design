@@ -1,29 +1,30 @@
-// The form's outline: which sections and fields are on the page, which section is current (scrollspy), and how
-// to bring one of them into view. A plain store for useSyncExternalStore; elements arrive through ref callbacks,
-// so there are no effects. Values never pass through here: they stay in react-hook-form.
+// The page's outline: which sections and jump targets are on the page, which section is current (scrollspy), and
+// how to bring one of them into view. A plain store for useSyncExternalStore; elements arrive through ref
+// callbacks, so there are no effects. Values never pass through here: the form keeps them in react-hook-form, and
+// a plain page keeps them wherever it keeps them.
 
 export interface SectionEntry {
   id: string;
   title: string;
 }
 
-export interface FieldEntry {
-  /** The react-hook-form path. */
+export interface TargetEntry {
+  /** The caller's key for the target: a react-hook-form path, a list entry's id, anything unique on the page. */
   name: string;
   label: string;
   sectionId: string;
-  /** False once the field has unmounted (a conditional field that is hidden now). Its value may still be dirty. */
+  /** False once the target has unmounted. Its name may still be marked (an unsaved hidden value, an issue). */
   mounted: boolean;
 }
 
 export interface OutlineStructure {
   /** In document order. */
   sections: SectionEntry[];
-  /** Grouped by section in document order; within a section, mounted fields in document order, then hidden ones. */
-  fields: FieldEntry[];
+  /** Grouped by section in document order; within a section, mounted targets in document order, then hidden ones. */
+  targets: TargetEntry[];
 }
 
-/** How long a field stays highlighted after the change summary or a validation error jumps to it. */
+/** How long a target stays highlighted after the change summary or a validation error jumps to it. */
 const FLASH_MS = 1600;
 const SCROLL_KEYS = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End', ' ']);
 
@@ -33,10 +34,11 @@ const scrollBehavior = (): ScrollBehavior =>
 const byDocumentOrder = (a: Node, b: Node) =>
   a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1;
 
-export class FormOutline {
+export class PageOutline {
   private sections = new Map<string, { title: string; el: HTMLElement }>();
-  // Kept after a field unmounts: a hidden field can still hold an unsaved value, and the summary needs its label.
-  private fields = new Map<string, { label: string; sectionId: string; el: HTMLElement | null }>();
+  // Kept after a target unmounts: a hidden one can still be marked (an unsaved value, an issue), and the summary
+  // needs its label.
+  private targets = new Map<string, { label: string; sectionId: string; el: HTMLElement | null }>();
   private listeners = new Set<() => void>();
   private structure: OutlineStructure | null = null;
   private activeId: string | null = null;
@@ -82,30 +84,31 @@ export class FormOutline {
     };
   }
 
-  /** Ref callback body for a field's wrapper; returns the cleanup. */
-  registerField(name: string, label: string, sectionId: string, el: HTMLElement) {
-    this.fields.set(name, { label, sectionId, el });
+  /** Ref callback body for a target's wrapper; returns the cleanup. */
+  registerTarget(name: string, label: string, sectionId: string, el: HTMLElement) {
+    this.targets.set(name, { label, sectionId, el });
     this.changed();
     return () => {
-      const field = this.fields.get(name);
-      if (field?.el === el) {
-        this.fields.set(name, { ...field, el: null });
+      const target = this.targets.get(name);
+      if (target?.el === el) {
+        this.targets.set(name, { ...target, el: null });
         this.changed();
       }
     };
   }
 
   /**
-   * Ref callback body for a field that is hidden right now (HiddenFormFields): records its label, in the language
-   * the page is in now, without an element. A mounted FormField of the same name owns its entry and is left alone.
+   * Ref callback body for a target that is hidden right now (a group behind a switch that is off): records its
+   * label, in the language the page is in now, without an element. A mounted target of the same name owns its
+   * entry and is left alone.
    */
-  declareField(name: string, label: string, sectionId: string) {
-    const field = this.fields.get(name);
-    if (!field?.el && (field?.label !== label || field?.sectionId !== sectionId)) {
-      this.fields.set(name, { label, sectionId, el: null });
+  declareTarget(name: string, label: string, sectionId: string) {
+    const target = this.targets.get(name);
+    if (!target?.el && (target?.label !== label || target?.sectionId !== sectionId)) {
+      this.targets.set(name, { label, sectionId, el: null });
       this.changed();
     }
-    // Nothing to undo: the label stays, as it does for a FormField that unmounts.
+    // Nothing to undo: the label stays, as it does for a target that unmounts.
     return () => undefined;
   }
 
@@ -170,30 +173,30 @@ export class FormOutline {
   }
 
   /**
-   * Scrolls a field to the middle of the screen and highlights it. A hidden field can't be shown: its section is
-   * brought up instead. Returns the element focus should move to (without scrolling again), or null.
+   * Scrolls a target to the middle of the screen and highlights it. A hidden target can't be shown: its section
+   * is brought up instead. Returns the element focus should move to (without scrolling again), or null.
    */
-  revealField(name: string): HTMLElement | null {
-    const field = this.fields.get(name);
-    if (!field) {
+  revealTarget(name: string): HTMLElement | null {
+    const target = this.targets.get(name);
+    if (!target) {
       return null;
     }
-    if (!field.el) {
-      this.goToSection(field.sectionId);
-      return this.headingOf(field.sectionId);
+    if (!target.el) {
+      this.goToSection(target.sectionId);
+      return this.headingOf(target.sectionId);
     }
-    this.lock(field.sectionId);
-    field.el.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
-    this.flash(field.el);
-    return field.el;
+    this.lock(target.sectionId);
+    target.el.scrollIntoView({ block: 'center', behavior: scrollBehavior() });
+    this.flash(target.el);
+    return target.el;
   }
 
   /**
-   * revealField, then focus. On touch the wrapper takes focus rather than the control, so a text field doesn't pop
+   * revealTarget, then focus. On touch the wrapper takes focus rather than the control, so a text field doesn't pop
    * the on-screen keyboard and resize the viewport mid-scroll.
    */
-  goToField(name: string, { touch = false } = {}) {
-    const target = this.revealField(name);
+  goToTarget(name: string, { touch = false } = {}) {
+    const target = this.revealTarget(name);
     if (!target) {
       return;
     }
@@ -235,19 +238,19 @@ export class FormOutline {
       .map(([id, { title }]) => ({ id, title }));
     const order = new Map(sections.map((s, i) => [s.id, i]));
     const rank = (sectionId: string) => order.get(sectionId) ?? sections.length;
-    const fields = [...this.fields]
+    const targets = [...this.targets]
       .sort(
         ([, a], [, b]) =>
           rank(a.sectionId) - rank(b.sectionId) ||
           (a.el && b.el ? byDocumentOrder(a.el, b.el) : Number(!a.el) - Number(!b.el)),
       )
-      .map(([name, f]) => ({ name, label: f.label, sectionId: f.sectionId, mounted: f.el !== null }));
-    return { sections, fields };
+      .map(([name, t]) => ({ name, label: t.label, sectionId: t.sectionId, mounted: t.el !== null }));
+    return { sections, targets };
   }
 
   // Scrollspy. The observer's root is the viewport minus the sticky header (the offset is the sections'
   // scroll-margin-top, so the CSS stays the single source). The current section is the first one that still
-  // reaches below that line. A short last section can never reach it, so once the end of the form is on screen
+  // reaches below that line. A short last section can never reach it, so once the end of the page is on screen
   // (and its start has scrolled away) the last section is current.
   private observe() {
     const first = this.sections.values().next().value?.el;
@@ -304,7 +307,7 @@ export class FormOutline {
     if (firstVisible) {
       return firstVisible.id;
     }
-    // Nothing below the line (the form is scrolled out of view): keep what was current.
+    // Nothing below the line (the page is scrolled out of view): keep what was current.
     return sections.some((s) => s.id === this.activeId) ? this.activeId : sections[0].id;
   }
 
@@ -314,20 +317,20 @@ export class FormOutline {
     this.updateActive();
   }
 
-  // Only scrolling of something that contains the form counts: not a textarea, not a popup's list.
-  private scrollsForm(target: EventTarget | null) {
+  // Only scrolling of something that contains the page counts: not a textarea, not a popup's list.
+  private scrollsPage(target: EventTarget | null) {
     return target === document || (target instanceof Element && this.root !== null && target.contains(this.root));
   }
 
   private onScroll = (event: Event) => {
-    if (this.locked && !this.programmatic && this.scrollsForm(event.target)) {
+    if (this.locked && !this.programmatic && this.scrollsPage(event.target)) {
       this.locked = null;
       this.updateActive();
     }
   };
 
   private onScrollEnd = (event: Event) => {
-    if (this.scrollsForm(event.target)) {
+    if (this.scrollsPage(event.target)) {
       this.programmatic = false;
     }
   };
@@ -344,7 +347,7 @@ export class FormOutline {
   };
 }
 
-/** The control to focus inside a field: the first one reachable with Tab (a radio group's checked radio). */
+/** The control to focus inside a target: the first one reachable with Tab (a radio group's checked radio). */
 export function firstTabbable(container: HTMLElement) {
   const candidates = container.querySelectorAll<HTMLElement>('input, select, textarea, button, [tabindex]');
   return (
@@ -354,5 +357,5 @@ export function firstTabbable(container: HTMLElement) {
   );
 }
 
-/** A click that came from a tap (not a mouse or a key): a jump then focuses the field's wrapper (see goToField). */
+/** A click that came from a tap (not a mouse or a key): a jump then focuses the target's wrapper (see goToTarget). */
 export const isTouch = (event: { nativeEvent: Event }) => (event.nativeEvent as PointerEvent).pointerType === 'touch';

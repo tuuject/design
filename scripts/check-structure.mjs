@@ -211,5 +211,25 @@ for (const f of readdirSync('packages/react/src/recipes')) {
   }
 }
 
+// 5. The sectioned page skeleton and the sectioned form layer. SectionedForm renders SectionedPage, so a file that
+//    uses one doesn't reach for the other; and a page whose values live in react-hook-form belongs on the form layer,
+//    not on the form-free skeleton with a hand-rolled save.
+const SECTIONED = 'apps/admin/src/components/sectioned-';
+for (const f of walk('apps/admin/src', (p) => SOURCE.test(p))) {
+  // The two layers' own files are the implementation; the rule is for their consumers.
+  if (f.startsWith(SECTIONED)) {
+    continue;
+  }
+  const specs = importsOf(read(f));
+  const page = specs.some((s) => s.includes('sectioned-page/SectionedPage'));
+  const form = specs.some((s) => s.includes('sectioned-form/SectionedForm'));
+  if (page && form) {
+    report(f, 'imports both SectionedPage and SectionedForm; SectionedForm already renders the page skeleton');
+  }
+  if (page && specs.includes('react-hook-form')) {
+    report(f, 'imports SectionedPage and react-hook-form; a react-hook-form page uses SectionedForm, not the skeleton');
+  }
+}
+
 console.log(bad ? `\n${bad} structure problem(s).` : 'Workspace structure is consistent.');
 process.exit(bad ? 1 : 0);

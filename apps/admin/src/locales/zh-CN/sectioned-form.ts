@@ -1,4 +1,4 @@
-/** The sectioned form (`components/sectioned-form`): its action bar, change summary, section navigation and marks. */
+/** The sectioned form (`components/sectioned-form`): its action bar, change summary and the marks on its section navigation. */
 export const sectionedForm = {
   actionBar: {
     save: '保存',
@@ -25,8 +25,6 @@ export const sectionedForm = {
     changed: '已修改',
   },
   sectionNav: {
-    label: '表单分区',
-    jumpTo: '跳转到分区',
     hasErrors: '，有需要修正的内容',
     hasChanges: '，有未保存的更改',
   },

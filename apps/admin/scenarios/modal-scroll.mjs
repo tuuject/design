@@ -163,7 +163,7 @@ const anyDialog = (page) => page.getByRole('alertdialog').or(page.getByRole('dia
 // first whose bottom is still below the sticky line; the last once the page is scrolled to its end).
 const spy = (page) =>
   page.evaluate(() => {
-    const sections = [...document.querySelectorAll('[data-form-section]')];
+    const sections = [...document.querySelectorAll('[data-page-section]')];
     const line = Number.parseFloat(getComputedStyle(sections[0]).scrollMarginTop);
     const html = document.documentElement;
     const atEnd = html.scrollTop + html.clientHeight >= html.scrollHeight - 1;
@@ -171,13 +171,13 @@ const spy = (page) =>
     const expected = atEnd
       ? title(sections.at(-1))
       : title(sections.find((s) => s.getBoundingClientRect().bottom > line) ?? sections.at(-1));
-    const current = document.querySelector('nav[aria-label="表单分区"] [aria-current="location"]');
+    const current = document.querySelector('nav[aria-label="分区"] [aria-current="location"]');
     return { expected, current: current?.firstElementChild?.textContent ?? null };
   });
 
 const sectionTop = (page, title) =>
   page.evaluate((title) => {
-    const s = [...document.querySelectorAll('[data-form-section]')].find(
+    const s = [...document.querySelectorAll('[data-page-section]')].find(
       (el) => el.querySelector('[data-section-heading]').textContent === title,
     );
     return {
@@ -450,7 +450,7 @@ export default [
     path: '/assistant-settings',
     only: 'record',
     steps: async ({ page, pause }) => {
-      await page.locator('[data-form-section]').first().waitFor();
+      await page.locator('[data-page-section]').first().waitFor();
       await pause();
       const header = await headerTop(page);
       await page.mouse.move(900, 450);
@@ -467,7 +467,7 @@ export default [
         );
       }
       for (const title of ['模型配置', '常规设置', '高级设置']) {
-        const nav = page.getByRole('navigation', { name: '表单分区' });
+        const nav = page.getByRole('navigation', { name: '分区' });
         const from = await scrollY(page);
         await nav.getByRole('button', { name: title }).click();
         // Smooth: several frames between the start and the end, not one jump.
@@ -503,7 +503,7 @@ export default [
     path: '/assistant-settings',
     only: 'record',
     steps: async ({ page, pause }) => {
-      await page.locator('[data-form-section]').first().waitFor();
+      await page.locator('[data-page-section]').first().waitFor();
       await page.getByLabel('助手名称').fill('Koi 小助手 QA');
       await pause(400);
       const bar = () =>
@@ -582,7 +582,7 @@ export default [
     viewport: PHONE,
     only: 'record',
     steps: async ({ page, pause }) => {
-      await page.locator('[data-form-section]').first().waitFor();
+      await page.locator('[data-page-section]').first().waitFor();
       await scrollDown(page, 900);
       await pause();
       await keepsPlace(page, pause, 'the drawer', {
@@ -620,7 +620,7 @@ export default [
     viewport: PHONE,
     only: 'record',
     steps: async ({ page, pause }) => {
-      await page.locator('[data-form-section]').first().waitFor();
+      await page.locator('[data-page-section]').first().waitFor();
       await scrollDown(page, 700);
       await pause();
       const top = await contentTop(page);

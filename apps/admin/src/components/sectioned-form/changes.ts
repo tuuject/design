@@ -1,5 +1,5 @@
 import { type FieldErrors, get } from 'react-hook-form';
-import type { FieldEntry } from './outline';
+import type { TargetEntry } from '../sectioned-page/outline';
 
 /** A dirty or invalid field as the navigation, the action bar and the change summary show it. Never its value. */
 export interface FieldMark {
@@ -15,14 +15,14 @@ export interface FieldMark {
  * `dirtyFields` already applies its field identity and deep comparison (a field typed back to its baseline is
  * dropped from it), so nothing here compares values.
  */
-export function collectMarks(fields: readonly FieldEntry[], dirtyFields: object, errors: FieldErrors) {
+export function collectMarks(fields: readonly TargetEntry[], dirtyFields: object, errors: FieldErrors) {
   return {
     dirty: mark(fields, dirtyPaths(dirtyFields), (name) => hasTrue(get(dirtyFields, name))),
     invalid: mark(fields, errorPaths(errors), (name) => get(errors, name) != null),
   };
 }
 
-function mark(fields: readonly FieldEntry[], paths: string[], test: (name: string) => boolean): FieldMark[] {
+function mark(fields: readonly TargetEntry[], paths: string[], test: (name: string) => boolean): FieldMark[] {
   const covered = (path: string) => fields.some((f) => path === f.name || path.startsWith(`${f.name}.`));
   return [
     ...fields.filter((f) => test(f.name)),

@@ -2,7 +2,6 @@ import type { Catalog } from '../catalog';
 import type { settings as source } from '../zh-CN/settings';
 
 export const settings: Catalog<typeof source> = {
-  saved: 'تم حفظ الإعدادات',
   profile: {
     title: 'المعلومات الأساسية',
     name: 'اسم العرض',
@@ -18,12 +17,9 @@ export const settings: Catalog<typeof source> = {
     viewer: { label: 'قراءة فقط', description: 'العرض فقط' },
   },
   notifications: {
+    title: 'الإشعارات',
     email: 'إشعارات البريد الإلكتروني',
     emailDescription: 'إرسال بريد إلكتروني عند تغيّر حالة الطلب',
     system: 'تلقي إشعارات النظام',
-  },
-  actions: {
-    save: 'حفظ التغييرات',
-    reset: 'إعادة تعيين',
   },
 };

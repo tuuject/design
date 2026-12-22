@@ -1,5 +1,5 @@
 import { css } from '@tuuject/koi-react/styled-system/css';
-import { type FormEvent, type ReactNode, useCallback, useRef, useState, useSyncExternalStore } from 'react';
+import { type FormEvent, type ReactNode, useId, useRef, useState, useSyncExternalStore } from 'react';
 import {
   type FieldValues,
   FormProvider,
@@ -11,11 +11,11 @@ import {
 } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { errorMessage } from '../../lib/errors';
+import { PageOutline } from '../sectioned-page/outline';
+import { SectionedPage } from '../sectioned-page/SectionedPage';
 import { changedPaths, collectMarks } from './changes';
-import { BAR_CLEARANCE, OutlineContext, STACKED_TOP, WIDE_TOP } from './context';
 import { FormActionBar } from './FormActionBar';
-import { FormOutline } from './outline';
-import { SectionMenu, SectionNav } from './SectionNav';
+import { ChangedDot, InvalidMark } from './markers';
 
 export interface SectionedFormProps<T extends FieldValues> {
   /** The page's own `useForm()`. Pass `shouldFocusError: false`: the form moves to the first error itself. */
@@ -25,7 +25,7 @@ export interface SectionedFormProps<T extends FieldValues> {
    * edit as it is; the bar then says why (`errorMessage`: an `ApiError` code's text, or the Error's message).
    */
   onSubmit: (values: T) => Promise<T>;
-  /** FormSections. */
+  /** PageSections. */
   children: ReactNode;
   /** Defaults to Save in the current language. */
   submitLabel?: string;
@@ -34,10 +34,15 @@ export interface SectionedFormProps<T extends FieldValues> {
 }
 
 /**
- * A long form in named sections: a sticky section list beside it (a dropdown above it in narrow containers), a
- * scrollspy, and a sticky action bar that counts unsaved fields and lists them. All form state stays in
- * react-hook-form: dirty means `dirtyFields` (against `defaultValues`, the last loaded or saved values), errors
- * mean `errors`; this component only maps them onto the sections and fields it knows about.
+ * A long form on the SectionedPage skeleton: the sticky section list, the scrollspy and the floating action bar,
+ * plus everything react-hook-form adds — a bar that counts unsaved fields and lists them by name (never their
+ * values, so a changed API key stays hidden), and a save flow that keeps edits on failure and rebases on the
+ * server's copy on success. All form state stays in react-hook-form: dirty means `dirtyFields` (against
+ * `defaultValues`, the last loaded or saved values), errors mean `errors`; this component only maps them onto the
+ * sections and fields it knows about.
+ *
+ * Use it for a page whose values are one react-hook-form form saved as a unit. A page with other state uses
+ * SectionedPage directly; never both in one file.
  */
 export function SectionedForm<T extends FieldValues>({
   form,
@@ -47,18 +52,16 @@ export function SectionedForm<T extends FieldValues>({
   discardable = true,
 }: SectionedFormProps<T>) {
   const { t } = useTranslation();
-  const [outline] = useState(() => new FormOutline());
-  const attach = useCallback((el: HTMLDivElement) => outline.attach(el), [outline]);
-  const startEdge = useCallback((el: HTMLDivElement) => outline.registerEdge('start', el), [outline]);
-  const endEdge = useCallback((el: HTMLDivElement) => outline.registerEdge('end', el), [outline]);
-  const { sections, fields } = useSyncExternalStore(outline.subscribe, outline.getStructure);
+  const [outline] = useState(() => new PageOutline());
+  const formId = useId();
   const { dirtyFields, errors, isSubmitting, isSubmitSuccessful, disabled } = useFormState({ control: form.control });
+  const { sections, targets } = useSyncExternalStore(outline.subscribe, outline.getStructure);
   // react-hook-form puts register()ed values back into the DOM only when the component that called register
   // re-renders after reset() (after a save, on discard). Reading isDirty through the page's own formState
   // subscribes the page to it, so it re-renders even if it reads no form state itself; without this, a discard
   // left the inputs empty and unregistered.
   form.formState.isDirty;
-  const { dirty, invalid } = collectMarks(fields, dirtyFields, errors);
+  const { dirty, invalid } = collectMarks(targets, dirtyFields, errors);
   const dirtySections = new Set(dirty.map((m) => m.sectionId));
   const invalidSections = new Set(invalid.map((m) => m.sectionId));
   // The Save button only disables on the next render; this also stops an Enter or click that comes before it.
@@ -94,9 +97,11 @@ export function SectionedForm<T extends FieldValues>({
         }
       },
       (submitErrors) => {
-        const first = outline.getStructure().fields.find((f) => f.mounted && get(submitErrors, f.name) != null);
+        const first = outline
+          .getStructure()
+          .targets.find((target) => target.mounted && get(submitErrors, target.name) != null);
         if (first) {
-          outline.goToField(first.name);
+          outline.goToTarget(first.name);
         }
       },
     );
@@ -105,70 +110,41 @@ export function SectionedForm<T extends FieldValues>({
     });
   };
 
+  // The navigation's marks, in the language the page is in now.
+  const renderNavEnd = (id: string) => (
+    <>
+      {invalidSections.has(id) ? <InvalidMark label={t('sectionedForm.sectionNav.hasErrors')} /> : null}
+      {dirtySections.has(id) ? <ChangedDot label={t('sectionedForm.sectionNav.hasChanges')} /> : null}
+    </>
+  );
+
   return (
-    <OutlineContext.Provider value={outline}>
-      <FormProvider {...form}>
-        <div
-          ref={attach}
-          className={css({
-            // Lays out by its own width, not the viewport's: a collapsed sidebar changes the room it has.
-            containerType: 'inline-size',
-            // Jump targets land below the sticky chrome and clear of the action bar. The scrollspy reads the
-            // sections' value back, so its line moves with the layout.
-            '& [data-form-section], & [data-form-field], & [data-form-field] *': {
-              scrollMarginTop: STACKED_TOP,
-              scrollMarginBottom: BAR_CLEARANCE,
-            },
-          })}
-        >
-          <div
-            className={css({
-              display: 'grid',
-              gridTemplateColumns: 'minmax(0, 1fr)',
-              '@container (min-width: 720px)': {
-                gridTemplateColumns: '200px minmax(0, 1fr)',
-                columnGap: '8',
-                '& [data-form-section], & [data-form-field], & [data-form-field] *': { scrollMarginTop: WIDE_TOP },
-              },
-            })}
-          >
-            <SectionNav
-              outline={outline}
-              sections={sections}
-              dirtySections={dirtySections}
-              invalidSections={invalidSections}
-            />
-            {/* The dropdown and the bar stick within this column, so it has to be as tall as the form. */}
-            <div className={css({ minWidth: '0' })}>
-              <SectionMenu
-                outline={outline}
-                sections={sections}
-                dirtySections={dirtySections}
-                invalidSections={invalidSections}
-              />
-              <form noValidate onSubmit={submit}>
-                <div ref={startEdge} />
-                <div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>{children}</div>
-                <div ref={endEdge} />
-                <FormActionBar
-                  outline={outline}
-                  sections={sections}
-                  dirty={dirty}
-                  invalid={invalid}
-                  submitting={isSubmitting}
-                  saved={isSubmitSuccessful && dirty.length === 0}
-                  submitError={
-                    errors.root?.submit ? errorMessage(saveError, t('sectionedForm.actionBar.unknownError')) : undefined
-                  }
-                  disabled={Boolean(disabled)}
-                  submitLabel={submitLabel ?? t('sectionedForm.actionBar.save')}
-                  onDiscard={discardable ? () => form.reset() : null}
-                />
-              </form>
-            </div>
-          </div>
-        </div>
-      </FormProvider>
-    </OutlineContext.Provider>
+    <FormProvider {...form}>
+      <SectionedPage
+        outline={outline}
+        renderNavEnd={renderNavEnd}
+        actionBar={
+          <FormActionBar
+            outline={outline}
+            sections={sections}
+            dirty={dirty}
+            invalid={invalid}
+            submitting={isSubmitting}
+            saved={isSubmitSuccessful && dirty.length === 0}
+            submitError={
+              errors.root?.submit ? errorMessage(saveError, t('sectionedForm.actionBar.unknownError')) : undefined
+            }
+            disabled={Boolean(disabled)}
+            submitLabel={submitLabel ?? t('sectionedForm.actionBar.save')}
+            onDiscard={discardable ? () => form.reset() : null}
+            form={formId}
+          />
+        }
+      >
+        <form id={formId} noValidate onSubmit={submit}>
+          <div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>{children}</div>
+        </form>
+      </SectionedPage>
+    </FormProvider>
   );
 }

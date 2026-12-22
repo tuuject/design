@@ -1,37 +1,26 @@
 import { SelectItem, SelectPanel } from '@tuuject/koi-react/select-panel';
 import { css } from '@tuuject/koi-react/styled-system/css';
-import { useSyncExternalStore } from 'react';
+import { type ReactNode, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 import { focusRing, HEADER_HEIGHT, HEADER_OFFSET, SAFE_BOTTOM } from '../app-shell/shared';
 import { STICKY_Z_INDEX, WIDE_TOP } from './context';
-import { ChangedDot, InvalidMark } from './markers';
-import type { FormOutline, SectionEntry } from './outline';
+import type { PageOutline, SectionEntry } from './outline';
 
-interface SectionNavProps {
-  outline: FormOutline;
+export interface SectionNavProps {
+  outline: PageOutline;
   sections: SectionEntry[];
-  dirtySections: ReadonlySet<string | null>;
-  invalidSections: ReadonlySet<string | null>;
+  /** Marks at the inline end of an entry: unsaved, invalid, anything the page wants to flag. */
+  renderEnd?: (sectionId: string) => ReactNode;
 }
 
-function Marks({ id, dirtySections, invalidSections }: Omit<SectionNavProps, 'outline' | 'sections'> & { id: string }) {
-  const { t } = useTranslation();
-  return (
-    <>
-      {invalidSections.has(id) ? <InvalidMark label={t('sectionedForm.sectionNav.hasErrors')} /> : null}
-      {dirtySections.has(id) ? <ChangedDot label={t('sectionedForm.sectionNav.hasChanges')} /> : null}
-    </>
-  );
-}
-
-/** Wide layout: the sticky list of sections beside the form. */
-export function SectionNav({ outline, sections, ...marks }: SectionNavProps) {
+/** Wide layout: the sticky list of sections beside the page. */
+export function SectionNav({ outline, sections, renderEnd }: SectionNavProps) {
   const { t } = useTranslation();
   const active = useSyncExternalStore(outline.subscribe, outline.getActiveId);
 
   return (
     <nav
-      aria-label={t('sectionedForm.sectionNav.label')}
+      aria-label={t('sectionedPage.sectionNav.label')}
       className={css({
         display: 'none',
         '@container (min-width: 720px)': {
@@ -73,7 +62,7 @@ export function SectionNav({ outline, sections, ...marks }: SectionNavProps) {
               onClick={() => outline.goToSection(section.id, { focus: true })}
             >
               <span className={css({ flex: '1', minWidth: '0' })}>{section.title}</span>
-              <Marks id={section.id} {...marks} />
+              {renderEnd?.(section.id)}
             </button>
           </li>
         ))}
@@ -82,8 +71,8 @@ export function SectionNav({ outline, sections, ...marks }: SectionNavProps) {
   );
 }
 
-/** Stacked layout: a sticky dropdown above the form that names the current section and jumps to any other. */
-export function SectionMenu({ outline, sections, ...marks }: SectionNavProps) {
+/** Stacked layout: a sticky dropdown above the page that names the current section and jumps to any other. */
+export function SectionMenu({ outline, sections, renderEnd }: SectionNavProps) {
   const { t } = useTranslation();
   const active = useSyncExternalStore(outline.subscribe, outline.getActiveId);
   const items = sections.map((s) => ({ value: s.id, label: s.title }));
@@ -101,7 +90,7 @@ export function SectionMenu({ outline, sections, ...marks }: SectionNavProps) {
       })}
     >
       <SelectPanel
-        aria-label={t('sectionedForm.sectionNav.jumpTo')}
+        aria-label={t('sectionedPage.sectionNav.jumpTo')}
         items={items}
         value={active}
         onChange={(id) => {
@@ -112,7 +101,7 @@ export function SectionMenu({ outline, sections, ...marks }: SectionNavProps) {
         renderValue={(item) => (
           <span className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
             {item.label}
-            <Marks id={item.value} {...marks} />
+            {renderEnd?.(item.value)}
           </span>
         )}
       >
@@ -121,7 +110,7 @@ export function SectionMenu({ outline, sections, ...marks }: SectionNavProps) {
             <SelectItem key={item.value} value={item.value} label={item.label}>
               <span className={css({ display: 'flex', alignItems: 'center', gap: '2' })}>
                 {item.label}
-                <Marks id={item.value} {...marks} />
+                {renderEnd?.(item.value)}
               </span>
             </SelectItem>
           ))

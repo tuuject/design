@@ -10,6 +10,7 @@
 - **表格行内操作是 rounded，不是 pill**：曾为「一个 surface 一种形状」统一成 pill，在行里显得太散，改回（规则在 `docs/spec/components/Table.md`）。
 - **不要给 `Dialog` 换 key**：每次打开要重置表单时，把 key 给里面的表单（`OrderFormDialog.tsx`）；以打开状态挂载的 Dialog 会跳过进场动画。
 - **不要动 Panda preflight 的列表 reset**（`ol, ul, menu { list-style: none }`）：`SectionNav` 这类无样式列表依赖它。要 marker 就交给 `Prose`，或在组件里恢复 `listStyleType`。
+- **长页面用哪一层**：值是一整张 react-hook-form 表单、作为整体保存的页面用 `SectionedForm`（它已经渲染了 `SectionedPage`， dirty 计数、改动摘要、保存/放弃、跳到首个错误都在里面）；其余（页面 state、多张独立表单、列表内联编辑）用 `SectionedPage`，浮栏自己填。同一个文件不要同时 import 两者，`SectionedPage` 的文件也不要 import react-hook-form——`check-structure` 会拦，报错会说改哪里。
 
 ## 页面搜索
 

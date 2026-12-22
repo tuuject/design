@@ -1,6 +1,5 @@
 /** The profile settings page. Its heading is `titles.settings`; the user's name, email and role are shown as stored. */
 export const settings = {
-  saved: '设置已保存',
   profile: {
     title: '基本资料',
     name: '昵称',
@@ -16,12 +15,9 @@ export const settings = {
     viewer: { label: '只读', description: '仅查看' },
   },
   notifications: {
+    title: '通知',
     email: '邮件通知',
     emailDescription: '订单状态变化时发送邮件',
     system: '接收系统通知',
-  },
-  actions: {
-    save: '保存更改',
-    reset: '重置',
   },
 };

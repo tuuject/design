@@ -13,8 +13,8 @@ import { useState } from 'react';
 import { Controller, useForm, useFormContext, useWatch } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { FormField, HiddenFormFields } from '../components/sectioned-form/FormField';
-import { FormSection } from '../components/sectioned-form/FormSection';
 import { SectionedForm } from '../components/sectioned-form/SectionedForm';
+import { PageSection } from '../components/sectioned-page/PageSection';
 import { type AssistantSettings, fetchAssistantSettings, saveAssistantSettings } from '../mock/api';
 
 export const Route = createFileRoute('/_authed/assistant-settings')({
@@ -79,7 +79,7 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
   // an error already on screen follows a language switch.
   return (
     <SectionedForm form={form} onSubmit={save}>
-      <FormSection
+      <PageSection
         id="profile"
         title={t('assistantSettings.profile.title')}
         description={t('assistantSettings.profile.intro')}
@@ -130,18 +130,18 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
           label={t('assistantSettings.profile.enabled.label')}
           description={t('assistantSettings.profile.enabled.description')}
         />
-      </FormSection>
+      </PageSection>
 
-      <FormSection
+      <PageSection
         id="schedule"
         title={t('assistantSettings.schedule.title')}
         description={t('assistantSettings.schedule.intro')}
       >
         <CheckboxField name="schedule.enabled" label={t('assistantSettings.schedule.enabled.label')} />
         <ScheduleDetails />
-      </FormSection>
+      </PageSection>
 
-      <FormSection
+      <PageSection
         id="model"
         title={t('assistantSettings.model.title')}
         description={t('assistantSettings.model.intro')}
@@ -209,9 +209,9 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
             {...register('model.apiKey', { validate: { required: (value) => value.trim().length > 0 } })}
           />
         </FormField>
-      </FormSection>
+      </PageSection>
 
-      <FormSection
+      <PageSection
         id="access"
         title={t('assistantSettings.access.title')}
         description={t('assistantSettings.access.intro')}
@@ -257,9 +257,9 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
           label={t('assistantSettings.access.reviewReplies.label')}
           description={t('assistantSettings.access.reviewReplies.description')}
         />
-      </FormSection>
+      </PageSection>
 
-      <FormSection
+      <PageSection
         id="advanced"
         title={t('assistantSettings.advanced.title')}
         description={t('assistantSettings.advanced.intro')}
@@ -315,7 +315,7 @@ function AssistantSettingsForm({ initial, failSaves }: { initial: AssistantSetti
         </FormField>
         <CheckboxField name="advanced.logging" label={t('assistantSettings.advanced.logging.label')} />
         <LogRetention />
-      </FormSection>
+      </PageSection>
     </SectionedForm>
   );
 }

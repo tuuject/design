@@ -7,10 +7,10 @@ import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import type { FieldMark } from './changes';
 import { ChangedDot, InvalidMark } from './markers';
-import { type FormOutline, isTouch, type SectionEntry } from './outline';
+import { type PageOutline, isTouch, type SectionEntry } from '../sectioned-page/outline';
 
 interface ChangeSummaryProps {
-  outline: FormOutline;
+  outline: PageOutline;
   sections: SectionEntry[];
   dirty: FieldMark[];
   invalidNames: ReadonlySet<string>;
@@ -99,7 +99,7 @@ export function ChangeSummary({ outline, sections, dirty, invalidNames }: Change
         })),
       }))}
       onSelect={(value, _item, details) => {
-        const el = outline.revealField(value);
+        const el = outline.revealTarget(value);
         // The menu's change details carry the DOM event; isTouch reads a React one.
         target.current = el ? { el, touch: isTouch({ nativeEvent: details.event }) } : null;
       }}

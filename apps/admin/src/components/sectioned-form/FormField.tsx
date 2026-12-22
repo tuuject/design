@@ -2,7 +2,7 @@ import { Field, type FieldProps } from '@tuuject/koi-react/field';
 import { css, cx } from '@tuuject/koi-react/styled-system/css';
 import { useCallback } from 'react';
 import { get, useFormState } from 'react-hook-form';
-import { useOutline, useSectionId } from './context';
+import { usePageOutline, usePageSectionId } from '../sectioned-page/context';
 
 export interface FormFieldProps extends Omit<FieldProps, 'label' | 'error'> {
   /** The value's react-hook-form path, as given to `register` or `Controller`. */
@@ -24,8 +24,8 @@ export interface FormFieldProps extends Omit<FieldProps, 'label' | 'error'> {
  * and can be scrolled to and highlighted. The error comes from react-hook-form by `name`.
  */
 export function FormField({ name, label, inlineLabel, errorMessages, className, ...rest }: FormFieldProps) {
-  const outline = useOutline();
-  const sectionId = useSectionId();
+  const outline = usePageOutline();
+  const sectionId = usePageSectionId();
   // Scoped to this field, so typing elsewhere doesn't re-render it.
   const { errors } = useFormState({ name });
   // react-hook-form types `get()` through the form's field values; the path is dynamic here, so narrow it.
@@ -33,15 +33,15 @@ export function FormField({ name, label, inlineLabel, errorMessages, className, 
   const byType = typeof fieldError?.type === 'string' ? errorMessages?.[fieldError.type] : undefined;
   const error = byType ?? fieldError?.message;
   const register = useCallback(
-    (el: HTMLDivElement) => outline.registerField(name, label, sectionId, el),
+    (el: HTMLDivElement) => outline.registerTarget(name, label, sectionId, el),
     [outline, name, label, sectionId],
   );
 
   return (
     <div
       ref={register}
-      data-form-field={name}
-      // Takes focus itself only when jumped to by touch (see FormOutline.goToField); the control inside keeps Tab.
+      data-page-target={name}
+      // Takes focus itself only when jumped to by touch (see PageOutline.goToTarget); the control inside keeps Tab.
       tabIndex={-1}
       className={cx(
         css({
@@ -66,7 +66,7 @@ export function FormField({ name, label, inlineLabel, errorMessages, className, 
  * Stands in for the FormFields of a part that is hidden right now (a group behind a switch that is off). Renders
  * nothing visible, but keeps their labels current: if a hidden field still holds an unsaved value, the change
  * summary names it in the language the page is in now, not the one it was in when the field was hidden. Keyed by
- * react-hook-form path; render it inside the same FormSection, in place of the hidden fields.
+ * react-hook-form path; render it inside the same PageSection, in place of the hidden fields.
  */
 export function HiddenFormFields({ labels }: { labels: Readonly<Record<string, string>> }) {
   return (
@@ -79,8 +79,8 @@ export function HiddenFormFields({ labels }: { labels: Readonly<Record<string, s
 }
 
 function HiddenFormField({ name, label }: { name: string; label: string }) {
-  const outline = useOutline();
-  const sectionId = useSectionId();
-  const declare = useCallback(() => outline.declareField(name, label, sectionId), [outline, name, label, sectionId]);
+  const outline = usePageOutline();
+  const sectionId = usePageSectionId();
+  const declare = useCallback(() => outline.declareTarget(name, label, sectionId), [outline, name, label, sectionId]);
   return <span ref={declare} hidden />;
 }

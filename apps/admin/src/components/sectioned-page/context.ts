@@ -1,22 +1,22 @@
 import { createContext, useContext } from 'react';
 import { HEADER_HEIGHT, HEADER_OFFSET, SAFE_BOTTOM } from '../app-shell/shared';
-import type { FormOutline } from './outline';
+import type { PageOutline } from './outline';
 
-export const OutlineContext = createContext<FormOutline | null>(null);
-export const SectionContext = createContext<string | null>(null);
+export const PageOutlineContext = createContext<PageOutline | null>(null);
+export const PageSectionContext = createContext<string | null>(null);
 
-export function useOutline() {
-  const outline = useContext(OutlineContext);
+export function usePageOutline() {
+  const outline = useContext(PageOutlineContext);
   if (!outline) {
-    throw new Error('FormSection and FormField must be rendered inside a SectionedForm.');
+    throw new Error('PageSection and the targets inside it must be rendered inside a SectionedPage.');
   }
   return outline;
 }
 
-export function useSectionId() {
-  const id = useContext(SectionContext);
+export function usePageSectionId() {
+  const id = useContext(PageSectionContext);
   if (id === null) {
-    throw new Error('FormField must be rendered inside a FormSection.');
+    throw new Error('A target must be rendered inside a PageSection.');
   }
   return id;
 }
@@ -29,7 +29,7 @@ export function useSectionId() {
 export const WIDE_TOP = `calc(var(${HEADER_OFFSET}, ${HEADER_HEIGHT}) + 24px)`;
 /** Stacked layout: below the header and the sticky section dropdown (a 36px trigger with 8px above and below). */
 export const STACKED_TOP = `calc(var(${HEADER_OFFSET}, ${HEADER_HEIGHT}) + 52px + 16px)`;
-/** Room a field keeps below itself when scrolled to, so the action bar (68px, 16px off the edge) doesn't cover it. */
+/** Room a target keeps below itself when scrolled to, so the action bar (68px, 16px off the edge) doesn't cover it. */
 export const BAR_CLEARANCE = `calc(100px + ${SAFE_BOTTOM})`;
 /** The sticky dropdown and action bar paint over the content, under the topbar (40). */
 export const STICKY_Z_INDEX = 30;

@@ -55,8 +55,6 @@ export const sectionedForm: Catalog<typeof source> = {
     changed: 'معدَّل',
   },
   sectionNav: {
-    label: 'أقسام النموذج',
-    jumpTo: 'الانتقال إلى قسم',
     hasErrors: '، فيه حقول تحتاج إلى تصحيح',
     hasChanges: '، فيه تغييرات غير محفوظة',
   },

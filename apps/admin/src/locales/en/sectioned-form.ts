@@ -32,8 +32,6 @@ export const sectionedForm: Catalog<typeof source> = {
     changed: 'Changed',
   },
   sectionNav: {
-    label: 'Form sections',
-    jumpTo: 'Jump to section',
     hasErrors: ', has fields to fix',
     hasChanges: ', has unsaved changes',
   },

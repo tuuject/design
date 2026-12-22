@@ -5,14 +5,13 @@ import { css, cx } from '@tuuject/koi-react/styled-system/css';
 import { sizes } from '@tuuject/koi-tokens/dimensions';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { SAFE_BOTTOM } from '../app-shell/shared';
+import { ActionBar } from '../sectioned-page/ActionBar';
 import { ChangeSummary } from './ChangeSummary';
 import type { FieldMark } from './changes';
-import { STICKY_Z_INDEX } from './context';
-import { type FormOutline, isTouch, type SectionEntry } from './outline';
+import { type PageOutline, isTouch, type SectionEntry } from '../sectioned-page/outline';
 
 interface FormActionBarProps {
-  outline: FormOutline;
+  outline: PageOutline;
   sections: SectionEntry[];
   dirty: FieldMark[];
   invalid: FieldMark[];
@@ -25,14 +24,15 @@ interface FormActionBarProps {
   submitLabel: string;
   /** Null hides Discard changes. */
   onDiscard: (() => void) | null;
+  /** The form the Save button submits: the bar sits outside it, on the SectionedPage skeleton. */
+  form: string;
 }
 
 const statusLine = css({ display: 'flex', alignItems: 'center', gap: '2', paddingInline: '4', textStyle: 'body' });
 
 /**
  * The bar at the bottom of a SectionedForm: what's unsaved, what needs fixing, how the last save went, and the
- * buttons. Sticky, not fixed: it floats over the sections while they scroll, and at the end of the form it settles
- * into its own space below the last one, so nothing stays hidden under it.
+ * buttons, on the floating ActionBar the SectionedPage skeleton draws.
  */
 export function FormActionBar({
   outline,
@@ -45,6 +45,7 @@ export function FormActionBar({
   disabled,
   submitLabel,
   onDiscard,
+  form,
 }: FormActionBarProps) {
   const { t } = useTranslation();
   const [confirmOpen, setConfirmOpen] = useState(false);
@@ -53,25 +54,7 @@ export function FormActionBar({
   const invalidNames = new Set(invalid.map((m) => m.name));
 
   return (
-    <div
-      className={css({
-        position: 'sticky',
-        bottom: `calc(token(spacing.4) + ${SAFE_BOTTOM})`,
-        zIndex: STICKY_Z_INDEX,
-        display: 'flex',
-        flexWrap: 'wrap',
-        alignItems: 'center',
-        gap: '2',
-        marginBlockStart: '6',
-        // 16px around md buttons (radius 8) under a 24px corner: concentric.
-        padding: '4',
-        borderRadius: 'panel',
-        // Floating chrome, like a Toast: no border, the shadow lifts it.
-        bg: 'surface-glass-tint',
-        backdropFilter: 'blur(var(--blurs-float))',
-        boxShadow: 'float', // koi-allow-shadow: a sticky bar that floats over the form, like a Toast
-      })}
-    >
+    <ActionBar>
       <div
         className={css({
           display: 'flex',
@@ -95,7 +78,7 @@ export function FormActionBar({
             variant="ghost"
             color="error"
             iconStart={<ErrorIcon />}
-            onClick={(event) => outline.goToField(invalid[0].name, { touch: isTouch(event) })}
+            onClick={(event) => outline.goToTarget(invalid[0].name, { touch: isTouch(event) })}
           >
             {t('sectionedForm.actionBar.invalid', { count: invalid.length })}
           </Button>
@@ -129,7 +112,7 @@ export function FormActionBar({
             {t('sectionedForm.actionBar.discard')}
           </Button>
         ) : null}
-        <Button type="submit" loading={submitting} disabled={dirty.length === 0 || disabled}>
+        <Button type="submit" form={form} loading={submitting} disabled={dirty.length === 0 || disabled}>
           {submitLabel}
         </Button>
       </div>
@@ -158,6 +141,6 @@ export function FormActionBar({
           </>
         }
       />
-    </div>
+    </ActionBar>
   );
 }

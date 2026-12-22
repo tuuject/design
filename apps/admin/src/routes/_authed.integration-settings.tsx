@@ -1,14 +1,18 @@
 import { createFileRoute } from '@tanstack/react-router';
 import { Button } from '@tuuject/koi-react/button';
-import { Card } from '@tuuject/koi-react/card';
+import { SuccessIcon } from '@tuuject/koi-react/icons';
 import { Input } from '@tuuject/koi-react/input';
 import { MapEditor, type MapEntry } from '@tuuject/koi-react/map-editor';
 import { PageHeader } from '@tuuject/koi-react/page-header';
 import { SetEditor } from '@tuuject/koi-react/set-editor';
-import { css } from '@tuuject/koi-react/styled-system/css';
+import { css, cx } from '@tuuject/koi-react/styled-system/css';
 import { useToast } from '@tuuject/koi-react/toast';
+import { sizes } from '@tuuject/koi-tokens/dimensions';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { ActionBar } from '../components/sectioned-page/ActionBar';
+import { PageSection } from '../components/sectioned-page/PageSection';
+import { SectionedPage } from '../components/sectioned-page/SectionedPage';
 
 export const Route = createFileRoute('/_authed/integration-settings')({
   staticData: { titleKey: 'integrationSettings' },
@@ -23,12 +27,17 @@ const INITIAL_HEADERS: MapEntry<string, string>[] = [
 
 const INITIAL_ORIGINS = ['https://admin.tuu.run', 'https://design.tuu.run'];
 
+const statusLine = css({ display: 'flex', alignItems: 'center', gap: '2', paddingInline: '4', textStyle: 'body' });
+
 function IntegrationSettingsPage() {
   const { t } = useTranslation();
   const toast = useToast();
   const [headers, setHeaders] = useState(INITIAL_HEADERS);
   const [origins, setOrigins] = useState(INITIAL_ORIGINS);
   const [saving, setSaving] = useState(false);
+  // The editors own their rows' validation; this only knows whether anything differs from the last save.
+  const [dirty, setDirty] = useState(false);
+  const [saved, setSaved] = useState(false);
 
   // The editors mark empty and duplicate rows themselves; these only keep the demo from "saving" them.
   const headersReady = headers.every(
@@ -43,8 +52,20 @@ function IntegrationSettingsPage() {
   const requireOrigin = (value: string) =>
     value.trim() === '' ? t('integrationSettings.origins.required') : undefined;
 
+  const editHeaders = (next: MapEntry<string, string>[]) => {
+    setHeaders(next);
+    setDirty(true);
+    setSaved(false);
+  };
+  const editOrigins = (next: string[]) => {
+    setOrigins(next);
+    setDirty(true);
+    setSaved(false);
+  };
+
   const save = async () => {
     if (!headersReady || !originsReady) {
+      // The rows are already marked; the toast says what to do about them.
       toast.toast({
         tone: 'error',
         title: t('integrationSettings.invalid.title'),
@@ -58,17 +79,51 @@ function IntegrationSettingsPage() {
     setTimeout(pending.resolve, 600);
     await pending.promise;
     setSaving(false);
-    toast.toast({ tone: 'success', title: t('integrationSettings.saved') });
+    setDirty(false);
+    setSaved(true);
+  };
+
+  const reset = () => {
+    setHeaders(INITIAL_HEADERS);
+    setOrigins(INITIAL_ORIGINS);
+    setDirty(false);
+    setSaved(false);
   };
 
   return (
-    <div className={css({ maxWidth: '768px', marginInline: 'auto' })}>
+    <div className={css({ maxWidth: '960px', marginInline: 'auto' })}>
       <PageHeader title={t('titles.integrationSettings')} description={t('integrationSettings.description')} />
-      <div className={css({ display: 'flex', flexDirection: 'column', gap: '6' })}>
-        <Card title={t('integrationSettings.headers.title')} description={t('integrationSettings.headers.description')}>
+      <SectionedPage
+        actionBar={
+          <ActionBar>
+            {/* Always mounted, so screen readers announce the outcome when it appears. */}
+            <span role="status" className={css({ minWidth: '0' })}>
+              {saved ? (
+                <span className={cx(statusLine, css({ color: 'text-muted' }))}>
+                  <SuccessIcon size={sizes['icon-sm']} className={css({ flex: 'none', color: 'text-brand' })} />
+                  {t('integrationSettings.saved')}
+                </span>
+              ) : null}
+            </span>
+            <div className={css({ display: 'flex', gap: '2', marginInlineStart: 'auto' })}>
+              <Button variant="ghost" color="secondary" disabled={!dirty || saving} onClick={reset}>
+                {t('integrationSettings.reset')}
+              </Button>
+              <Button loading={saving} disabled={!dirty} onClick={save}>
+                {t('integrationSettings.save')}
+              </Button>
+            </div>
+          </ActionBar>
+        }
+      >
+        <PageSection
+          id="headers"
+          title={t('integrationSettings.headers.title')}
+          description={t('integrationSettings.headers.description')}
+        >
           <MapEditor
             value={headers}
-            onChange={setHeaders}
+            onChange={editHeaders}
             sortable={false}
             createEntry={() => ({ key: '', value: '' })}
             validateKey={requireName}
@@ -93,11 +148,15 @@ function IntegrationSettingsPage() {
               />
             )}
           />
-        </Card>
-        <Card title={t('integrationSettings.origins.title')} description={t('integrationSettings.origins.description')}>
+        </PageSection>
+        <PageSection
+          id="origins"
+          title={t('integrationSettings.origins.title')}
+          description={t('integrationSettings.origins.description')}
+        >
           <SetEditor
             value={origins}
-            onChange={setOrigins}
+            onChange={editOrigins}
             createValue={() => ''}
             validateValue={requireOrigin}
             renderValue={({ value, onChange, ...field }) => (
@@ -111,24 +170,8 @@ function IntegrationSettingsPage() {
               />
             )}
           />
-        </Card>
-        <div className={css({ display: 'flex', gap: '2' })}>
-          <Button type="button" loading={saving} onClick={save}>
-            {t('integrationSettings.save')}
-          </Button>
-          <Button
-            type="button"
-            variant="ghost"
-            color="secondary"
-            onClick={() => {
-              setHeaders(INITIAL_HEADERS);
-              setOrigins(INITIAL_ORIGINS);
-            }}
-          >
-            {t('integrationSettings.reset')}
-          </Button>
-        </div>
-      </div>
+        </PageSection>
+      </SectionedPage>
     </div>
   );
 }

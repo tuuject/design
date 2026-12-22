@@ -83,8 +83,13 @@ export function FormActionBar({
             {t('sectionedForm.actionBar.invalid', { count: invalid.length })}
           </Button>
         ) : null}
-        {/* Always mounted, so screen readers announce the outcome when it appears. */}
-        <span role="status" className={css({ minWidth: '0' })}>
+        {/* Always mounted, so screen readers announce the outcome when it appears. `data-save-state` is the bar's
+            state for the capture scenarios, which must not match on the translated text. */}
+        <span
+          role="status"
+          data-save-state={submitError ? 'error' : saved ? 'saved' : dirty.length ? 'dirty' : 'idle'}
+          className={css({ minWidth: '0' })}
+        >
           {submitError ? (
             <span className={cx(statusLine, css({ color: 'error-fg' }))}>
               <ErrorIcon size={sizes['icon-sm']} className={css({ flex: 'none' })} />
@@ -103,6 +108,7 @@ export function FormActionBar({
           <Button
             variant="ghost"
             color="secondary"
+            data-bar-action="discard"
             disabled={submitting || disabled}
             onClick={() => {
               setDiscardCount(dirty.length);
@@ -112,7 +118,13 @@ export function FormActionBar({
             {t('sectionedForm.actionBar.discard')}
           </Button>
         ) : null}
-        <Button type="submit" form={form} loading={submitting} disabled={dirty.length === 0 || disabled}>
+        <Button
+          type="submit"
+          form={form}
+          data-bar-action="save"
+          loading={submitting}
+          disabled={dirty.length === 0 || disabled}
+        >
           {submitLabel}
         </Button>
       </div>

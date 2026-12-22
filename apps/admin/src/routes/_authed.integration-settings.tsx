@@ -27,6 +27,12 @@ const INITIAL_HEADERS: MapEntry<string, string>[] = [
 
 const INITIAL_ORIGINS = ['https://admin.tuu.run', 'https://design.tuu.run'];
 
+/** The headers and origins as one saved unit. */
+interface Snapshot {
+  headers: MapEntry<string, string>[];
+  origins: string[];
+}
+
 const statusLine = css({ display: 'flex', alignItems: 'center', gap: '2', paddingInline: '4', textStyle: 'body' });
 
 function IntegrationSettingsPage() {
@@ -34,10 +40,16 @@ function IntegrationSettingsPage() {
   const toast = useToast();
   const [headers, setHeaders] = useState(INITIAL_HEADERS);
   const [origins, setOrigins] = useState(INITIAL_ORIGINS);
+  // The last saved values: `dirty` compares against them and Reset goes back to them, not to the demo defaults.
+  const [savedValues, setSavedValues] = useState<Snapshot>(() => ({
+    headers: INITIAL_HEADERS,
+    origins: INITIAL_ORIGINS,
+  }));
   const [saving, setSaving] = useState(false);
-  // The editors own their rows' validation; this only knows whether anything differs from the last save.
-  const [dirty, setDirty] = useState(false);
-  const [saved, setSaved] = useState(false);
+  const [showSaved, setShowSaved] = useState(false);
+  // Derived rather than stored: an edit made while a save is in flight is still unsaved, and a save that lands
+  // after it must not mark the page clean.
+  const dirty = headers !== savedValues.headers || origins !== savedValues.origins;
 
   // The editors mark empty and duplicate rows themselves; these only keep the demo from "saving" them.
   const headersReady = headers.every(
@@ -52,17 +64,6 @@ function IntegrationSettingsPage() {
   const requireOrigin = (value: string) =>
     value.trim() === '' ? t('integrationSettings.origins.required') : undefined;
 
-  const editHeaders = (next: MapEntry<string, string>[]) => {
-    setHeaders(next);
-    setDirty(true);
-    setSaved(false);
-  };
-  const editOrigins = (next: string[]) => {
-    setOrigins(next);
-    setDirty(true);
-    setSaved(false);
-  };
-
   const save = async () => {
     if (!headersReady || !originsReady) {
       // The rows are already marked; the toast says what to do about them.
@@ -73,21 +74,23 @@ function IntegrationSettingsPage() {
       });
       return;
     }
+    // The values as they were when the request left become the new baseline; `dirty` re-derives from it, so an edit
+    // made while the request was in flight stays unsaved.
+    const submitted: Snapshot = { headers, origins };
     setSaving(true);
-    // Stands in for the request; the data is page state, so the demo resets when the page unmounts.
+    // Stands in for the request.
     const pending = Promise.withResolvers<void>();
     setTimeout(pending.resolve, 600);
     await pending.promise;
+    setSavedValues(submitted);
     setSaving(false);
-    setDirty(false);
-    setSaved(true);
+    setShowSaved(true);
   };
 
   const reset = () => {
-    setHeaders(INITIAL_HEADERS);
-    setOrigins(INITIAL_ORIGINS);
-    setDirty(false);
-    setSaved(false);
+    setHeaders(savedValues.headers);
+    setOrigins(savedValues.origins);
+    setShowSaved(false);
   };
 
   return (
@@ -96,9 +99,14 @@ function IntegrationSettingsPage() {
       <SectionedPage
         actionBar={
           <ActionBar>
-            {/* Always mounted, so screen readers announce the outcome when it appears. */}
-            <span role="status" className={css({ minWidth: '0' })}>
-              {saved ? (
+            {/* Always mounted, so screen readers announce the outcome when it appears. `data-save-state` is the bar's
+                state for the capture scenarios, which must not match on the translated text. */}
+            <span
+              role="status"
+              data-save-state={showSaved && !dirty ? 'saved' : dirty ? 'dirty' : 'idle'}
+              className={css({ minWidth: '0' })}
+            >
+              {showSaved && !dirty ? (
                 <span className={cx(statusLine, css({ color: 'text-muted' }))}>
                   <SuccessIcon size={sizes['icon-sm']} className={css({ flex: 'none', color: 'text-brand' })} />
                   {t('integrationSettings.saved')}
@@ -106,10 +114,16 @@ function IntegrationSettingsPage() {
               ) : null}
             </span>
             <div className={css({ display: 'flex', gap: '2', marginInlineStart: 'auto' })}>
-              <Button variant="ghost" color="secondary" disabled={!dirty || saving} onClick={reset}>
+              <Button
+                variant="ghost"
+                color="secondary"
+                data-bar-action="reset"
+                disabled={!dirty || saving}
+                onClick={reset}
+              >
                 {t('integrationSettings.reset')}
               </Button>
-              <Button loading={saving} disabled={!dirty} onClick={save}>
+              <Button data-bar-action="save" loading={saving} disabled={!dirty} onClick={save}>
                 {t('integrationSettings.save')}
               </Button>
             </div>
@@ -123,7 +137,7 @@ function IntegrationSettingsPage() {
         >
           <MapEditor
             value={headers}
-            onChange={editHeaders}
+            onChange={setHeaders}
             sortable={false}
             createEntry={() => ({ key: '', value: '' })}
             validateKey={requireName}
@@ -156,7 +170,7 @@ function IntegrationSettingsPage() {
         >
           <SetEditor
             value={origins}
-            onChange={editOrigins}
+            onChange={setOrigins}
             createValue={() => ''}
             validateValue={requireOrigin}
             renderValue={({ value, onChange, ...field }) => (

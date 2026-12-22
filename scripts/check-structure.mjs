@@ -4,7 +4,7 @@
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, normalize } from 'node:path';
 import presetBase from '@pandacss/preset-base';
 
 let bad = 0;
@@ -213,11 +213,12 @@ for (const f of readdirSync('packages/react/src/recipes')) {
 
 // 5. The sectioned page skeleton and the sectioned form layer. SectionedForm renders SectionedPage, so a file that
 //    uses one doesn't reach for the other; and a page whose values live in react-hook-form belongs on the form layer,
-//    not on the form-free skeleton with a hand-rolled save.
-const SECTIONED = 'apps/admin/src/components/sectioned-';
+//    not on the form-free skeleton with a hand-rolled save. SectionedForm.tsx is the one file that legitimately has
+//    both (it renders the skeleton), so it is the only exemption. Paths are normalized: `walk` joins with the
+//    platform separator, which is a backslash on Windows.
+const SECTIONED_FORM = normalize('apps/admin/src/components/sectioned-form/SectionedForm.tsx');
 for (const f of walk('apps/admin/src', (p) => SOURCE.test(p))) {
-  // The two layers' own files are the implementation; the rule is for their consumers.
-  if (f.startsWith(SECTIONED)) {
+  if (normalize(f) === SECTIONED_FORM) {
     continue;
   }
   const specs = importsOf(read(f));

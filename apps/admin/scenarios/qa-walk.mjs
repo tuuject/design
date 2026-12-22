@@ -4,6 +4,9 @@
 //
 //   cd apps/admin && pnpm shots qa-walk
 //   .temp/qa-walk/<label>-<light|dark>.png
+//
+// Every scene pins `lang: 'zh-CN'`: the walk asserts localized content (section titles, change counts, toast copy),
+// so it declares its language instead of pretending to be language-neutral.
 
 import { mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -67,6 +70,7 @@ export default [
     viewport: DESKTOP,
     ready: settingsName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await snap(page, 'settings-desktop-01-top');
@@ -143,6 +147,7 @@ export default [
     viewport: DESKTOP,
     ready: settingsName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await page.locator(settingsName).fill('QA 昵称');
@@ -181,6 +186,7 @@ export default [
     viewport: PHONE,
     ready: settingsName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await snap(page, 'settings-phone-01-top');
@@ -223,6 +229,7 @@ export default [
     viewport: PHONE,
     ready: settingsName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await page.locator(settingsName).fill('QA 手机');
@@ -256,6 +263,7 @@ export default [
     viewport: DESKTOP,
     ready: settingsName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       const nav = page.getByRole('navigation', { name: '分区' });
@@ -291,6 +299,7 @@ export default [
     viewport: DESKTOP,
     ready: settingsName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       const name = page.locator(settingsName);
@@ -325,11 +334,11 @@ export default [
     viewport: DESKTOP,
     ready: integrationKey,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await snap(page, 'integration-desktop-01-top');
       const key = page.locator(integrationKey).first();
-      const original = await key.inputValue();
 
       await key.fill('X-QA');
       await pause(400);
@@ -340,14 +349,16 @@ export default [
       }
       await page.getByRole('button', { name: '保存', exact: true }).click();
       await page.getByText('接入设置已保存').waitFor();
+      // Reset goes back to the values as they were saved, not to the demo defaults.
+      const savedKey = await key.inputValue();
       await pause(300);
       await snap(page, 'integration-desktop-03-saved');
 
-      // Edit again, then Reset.
+      // Edit again, then Reset: the saved key comes back.
       await key.fill('X-QB');
       await pause(300);
       await reset.click();
-      await page.waitForFunction((v) => document.querySelector('[data-page-section] input').value === v, original);
+      await page.waitForFunction((v) => document.querySelector('[data-page-section] input').value === v, savedKey);
       await pause(300);
       await snap(page, 'integration-desktop-04-reset');
 
@@ -397,6 +408,7 @@ export default [
     viewport: PHONE,
     ready: integrationKey,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await snap(page, 'integration-phone-01-top');
@@ -448,6 +460,7 @@ export default [
     viewport: DESKTOP,
     ready: assistantName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await snap(page, 'assistant-desktop-01-top');
@@ -511,6 +524,7 @@ export default [
     viewport: PHONE,
     ready: assistantName,
     only: 'shot',
+    lang: 'zh-CN',
     steps: async ({ page, pause }) => {
       const issues = [];
       await snap(page, 'assistant-phone-01-top');

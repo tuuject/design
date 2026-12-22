@@ -171,7 +171,8 @@ const spy = (page) =>
     const expected = atEnd
       ? title(sections.at(-1))
       : title(sections.find((s) => s.getBoundingClientRect().bottom > line) ?? sections.at(-1));
-    const current = document.querySelector('nav[aria-label="分区"] [aria-current="location"]');
+    // `main nav` is the page's section list; the shell's own navigation lives outside <main>.
+    const current = document.querySelector('main nav [aria-current="location"]');
     return { expected, current: current?.firstElementChild?.textContent ?? null };
   });
 
@@ -467,7 +468,7 @@ export default [
         );
       }
       for (const title of ['模型配置', '常规设置', '高级设置']) {
-        const nav = page.getByRole('navigation', { name: '分区' });
+        const nav = page.locator('main nav');
         const from = await scrollY(page);
         await nav.getByRole('button', { name: title }).click();
         // Smooth: several frames between the start and the end, not one jump.

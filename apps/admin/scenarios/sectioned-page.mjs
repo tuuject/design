@@ -48,8 +48,9 @@ export default [
     only: 'shot',
     steps: async ({ page }) => {
       await page.locator(NAME).locator('input').fill('保存后的名字');
-      await page.getByRole('button', { name: '保存', exact: true }).click();
-      await page.getByText('所有更改已保存').waitFor();
+      // The bar's own hooks, not its translated text: the scene runs in any UI language.
+      await page.locator('[data-bar-action="save"]').click();
+      await page.locator('[data-save-state="saved"]').waitFor();
     },
   },
   { name: 'integration-settings', path: '/integration-settings', fullPage: true, only: 'shot' },

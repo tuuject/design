@@ -12,8 +12,9 @@ export default [
     only: 'record',
     steps: async ({ page }) => {
       await page.locator(SETTINGS_NAME).locator('input').fill('QA 昵称');
-      await page.getByRole('button', { name: '保存', exact: true }).click();
-      await page.getByText('所有更改已保存').waitFor();
+      // The bar's own hooks, not its translated text: the scene runs in any UI language.
+      await page.locator('[data-bar-action="save"]').click();
+      await page.locator('[data-save-state="saved"]').waitFor();
     },
   },
   {
@@ -25,12 +26,38 @@ export default [
     steps: async ({ page }) => {
       const key = page.locator('[data-page-section] input').first();
       await key.fill('X-QA');
-      await page.getByRole('button', { name: '重置' }).click();
+      await page.locator('[data-bar-action="reset"]').click();
       // The row is back to its original key.
       await page.waitForFunction(() => document.querySelector('[data-page-section] input').value === 'Accept');
       await key.fill('X-QB');
-      await page.getByRole('button', { name: '保存' }).click();
-      await page.getByText('接入设置已保存').waitFor();
+      await page.locator('[data-bar-action="save"]').click();
+      await page.locator('[data-save-state="saved"]').waitFor();
+    },
+  },
+  {
+    // Edit while the save is in flight: the edit stays unsaved, and Reset goes back to what was actually saved.
+    name: 'integration-settings-edit-during-save',
+    path: '/integration-settings',
+    only: 'record',
+    steps: async ({ page }) => {
+      const key = page.locator('[data-page-section] input').first();
+      const save = page.locator('[data-bar-action="save"]');
+      await key.fill('X-QA');
+      await save.click();
+      // The mock save takes 600ms; wait until it has started, then edit inside that window.
+      await page.waitForFunction(
+        () => document.querySelector('[data-bar-action="save"]')?.getAttribute('aria-busy') === 'true',
+      );
+      await key.fill('X-QB');
+      await page.waitForFunction(() => !document.querySelector('[data-bar-action="save"]')?.hasAttribute('aria-busy'));
+      // The edit made during the request is still unsaved, so the bar still counts it. (The status span is empty
+      // while dirty, so wait on the attribute rather than on visibility.)
+      await page.waitForFunction(
+        () => document.querySelector('[data-save-state]')?.getAttribute('data-save-state') === 'dirty',
+      );
+      // Reset returns to the value that was actually saved, not to the edit.
+      await page.locator('[data-bar-action="reset"]').click();
+      await page.waitForFunction(() => document.querySelector('[data-page-section] input').value === 'X-QA');
     },
   },
 ];

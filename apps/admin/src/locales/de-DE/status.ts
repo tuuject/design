@@ -15,7 +15,6 @@ export const status: Catalog<typeof source> = {
     basicDescription: 'Erforderlich für den Betrieb der App. Sie gelten nach der Genehmigung immer.',
     extraTitle: 'Zusätzliche Berechtigungen',
     extraDescription: 'Optional. Sie werden nur erteilt, wenn du sie ankreuzt.',
-    cancel: 'Abbrechen',
     approve: 'Genehmigen',
   },
   scopes: {

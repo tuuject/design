@@ -17,7 +17,6 @@ export const status = {
     basicDescription: '应用运行所必需的权限，授权后始终生效。',
     extraTitle: '额外权限',
     extraDescription: '可选权限，只有你勾选后才会授予。',
-    cancel: '取消',
     approve: '同意授权',
   },
   scopes: {

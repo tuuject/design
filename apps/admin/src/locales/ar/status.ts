@@ -15,7 +15,6 @@ export const status: Catalog<typeof source> = {
     basicDescription: 'ضرورية لعمل التطبيق، وتُطبَّق دائمًا بعد المنح.',
     extraTitle: 'الأذونات الإضافية',
     extraDescription: 'اختيارية، ولا تُمنح إلا عند تحديدها.',
-    cancel: 'إلغاء',
     approve: 'الموافقة',
   },
   scopes: {

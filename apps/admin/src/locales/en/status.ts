@@ -15,7 +15,6 @@ export const status: Catalog<typeof source> = {
     basicDescription: 'Required for the app to work. They always apply once granted.',
     extraTitle: 'Extra permissions',
     extraDescription: 'Optional. They are granted only when you tick them.',
-    cancel: 'Cancel',
     approve: 'Authorize',
   },
   scopes: {

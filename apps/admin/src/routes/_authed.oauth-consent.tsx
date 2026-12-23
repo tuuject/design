@@ -23,9 +23,7 @@ const isOptional = (id: OAuthScopeId) => OPTIONAL.some((scope) => scope.id === i
 
 const cardBody = css({ display: 'flex', flexDirection: 'column', gap: '6' });
 const section = css({ display: 'flex', flexDirection: 'column', gap: '4' });
-const sectionHead = css({ display: 'flex', flexDirection: 'column', gap: '2' });
 const sectionTitle = css({ margin: '0', textStyle: 'heading-3', color: 'text' });
-const _sectionDescription = css({ margin: '0', textStyle: 'small', color: 'text-muted' });
 
 /**
  * The consent screen a third-party app shows before it can read an account: one centered box with the requesting
@@ -112,9 +110,7 @@ function OAuthConsentPage() {
           <Divider />
 
           <div className={section}>
-            <div className={sectionHead}>
-              <h2 className={sectionTitle}>{t('status.oauthConsent.basicTitle')}</h2>
-            </div>
+            <h2 className={sectionTitle}>{t('status.oauthConsent.basicTitle')}</h2>
             <div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
               {REQUIRED.map((scope) => (
                 <ScopeRow key={scope.id} id={scope.id} />
@@ -125,9 +121,7 @@ function OAuthConsentPage() {
           <Divider />
 
           <div className={section}>
-            <div className={sectionHead}>
-              <h2 className={sectionTitle}>{t('status.oauthConsent.extraTitle')}</h2>
-            </div>
+            <h2 className={sectionTitle}>{t('status.oauthConsent.extraTitle')}</h2>
             <div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
               {OPTIONAL.map((scope) => (
                 <Checkbox

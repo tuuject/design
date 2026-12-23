@@ -24,6 +24,14 @@ Top to bottom: PageHeader, filters, toolbar, table, pager, each its own block (`
 
 A page that is one continuous workspace (a list of providers beside the selected one's settings) is **split by `divider` hairlines, not Cards**: Cards frame independent things, and wrapping the parts of one workspace stacks frames. Its sections are unframed headings with their actions on the same row. Split side by side only where both panes fit, not at `md`; below that, stack.
 
+## Status and single-task pages
+
+A page that is one state or one decision (404, a finished flow, an OAuth consent) is one centered column: `apps/admin/src/components/status/NotFound.tsx`, `apps/admin/src/routes/_authed.oauth-success.tsx`, `apps/admin/src/routes/_authed.oauth-consent.tsx`.
+
+- **The numeral or icon is the page's one hero mark, about 64px.** Empty's 24 to 32px icon is for an empty region inside a page, not for a whole page. No type token reaches that size yet, so the numeral is a literal there.
+- Space the column by groups, not with one gap: the mark, then the title and its message as one group, then the action or the details.
+- A decision is one Card of limited width. Its sections are split by Dividers, and the one main action sits full-width at the bottom.
+
 ## Charts
 
 Koi has no chart component.

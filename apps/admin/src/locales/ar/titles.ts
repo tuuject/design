@@ -11,4 +11,6 @@ export const titles: Catalog<typeof source> = {
   integrationSettings: 'إعدادات التكامل',
   settings: 'الإعدادات الشخصية',
   notFound: 'الصفحة غير موجودة',
+  oauthConsent: 'الموافقة على OAuth',
+  oauthSuccess: 'تم التفويض عبر OAuth',
 };

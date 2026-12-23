@@ -46,6 +46,32 @@ export default [
   { name: 'assistant-settings-phone', path: '/assistant-settings', viewport: PHONE, fullPage: true, only: 'shot' },
   { name: 'integration-settings', path: '/integration-settings', fullPage: true, only: 'shot' },
   { name: 'settings', path: '/settings', fullPage: true, only: 'shot' },
+  { name: 'status-404', path: '/404', ready: 'button', only: 'shot' },
+  { name: 'oauth-consent', path: '/oauth-consent', fullPage: true, only: 'shot' },
+  { name: 'oauth-consent-phone', path: '/oauth-consent', viewport: PHONE, fullPage: true, only: 'shot' },
+  {
+    // The extra permissions, ticked: the shot shows the choice the page exists to offer.
+    name: 'oauth-consent-extra',
+    path: '/oauth-consent',
+    only: 'shot',
+    steps: async ({ page }) => {
+      await page.getByRole('checkbox').first().click();
+    },
+  },
+  { name: 'oauth-success', path: '/oauth-success', only: 'shot' },
+  {
+    // The whole consent flow: tick an extra permission, approve, and land on the confirmation with it granted.
+    name: 'oauth-flow',
+    path: '/oauth-consent',
+    only: 'record',
+    steps: async ({ page, pause }) => {
+      await page.getByRole('checkbox').first().click();
+      await pause(600);
+      await page.locator('[data-action="approve"]').click();
+      await page.waitForURL('**/oauth-success');
+      await page.waitForSelector('main h1');
+    },
+  },
   { name: 'not-found', path: '/no-such-page', ready: 'button', only: 'shot' },
   { name: 'horizontal-nav', path: '/dashboard', ui: { navLayout: 'horizontal' }, only: 'shot' },
   { name: 'collapsed-rail', path: '/dashboard', ui: { sidebarCollapsed: true }, only: 'shot' },

@@ -13,10 +13,13 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as SplatRouteImport } from './routes/$'
 import { Route as AuthedRouteImport } from './routes/_authed'
 import { Route as LoginRouteImport } from './routes/login'
+import { Route as Authed404RouteImport } from './routes/_authed.404'
 import { Route as AuthedAgentRouteImport } from './routes/_authed.agent'
 import { Route as AuthedAssistantSettingsRouteImport } from './routes/_authed.assistant-settings'
 import { Route as AuthedDashboardRouteImport } from './routes/_authed.dashboard'
 import { Route as AuthedIntegrationSettingsRouteImport } from './routes/_authed.integration-settings'
+import { Route as AuthedOauthConsentRouteImport } from './routes/_authed.oauth-consent'
+import { Route as AuthedOauthSuccessRouteImport } from './routes/_authed.oauth-success'
 import { Route as AuthedOrdersRouteImport } from './routes/_authed.orders'
 import { Route as AuthedSettingsRouteImport } from './routes/_authed.settings'
 import { Route as AuthedSupportRouteImport } from './routes/_authed.support'
@@ -40,6 +43,11 @@ const LoginRoute = LoginRouteImport.update({
   path: '/login',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Authed404Route = Authed404RouteImport.update({
+  id: '/404',
+  path: '/404',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedAgentRoute = AuthedAgentRouteImport.update({
   id: '/agent',
   path: '/agent',
@@ -61,6 +69,16 @@ const AuthedIntegrationSettingsRoute =
     path: '/integration-settings',
     getParentRoute: () => AuthedRoute,
   } as any)
+const AuthedOauthConsentRoute = AuthedOauthConsentRouteImport.update({
+  id: '/oauth-consent',
+  path: '/oauth-consent',
+  getParentRoute: () => AuthedRoute,
+} as any)
+const AuthedOauthSuccessRoute = AuthedOauthSuccessRouteImport.update({
+  id: '/oauth-success',
+  path: '/oauth-success',
+  getParentRoute: () => AuthedRoute,
+} as any)
 const AuthedOrdersRoute = AuthedOrdersRouteImport.update({
   id: '/orders',
   path: '/orders',
@@ -81,10 +99,13 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/login': typeof LoginRoute
+  '/404': typeof Authed404Route
   '/agent': typeof AuthedAgentRoute
   '/assistant-settings': typeof AuthedAssistantSettingsRoute
   '/dashboard': typeof AuthedDashboardRoute
   '/integration-settings': typeof AuthedIntegrationSettingsRoute
+  '/oauth-consent': typeof AuthedOauthConsentRoute
+  '/oauth-success': typeof AuthedOauthSuccessRoute
   '/orders': typeof AuthedOrdersRoute
   '/settings': typeof AuthedSettingsRoute
   '/support': typeof AuthedSupportRoute
@@ -93,10 +114,13 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/$': typeof SplatRoute
   '/login': typeof LoginRoute
+  '/404': typeof Authed404Route
   '/agent': typeof AuthedAgentRoute
   '/assistant-settings': typeof AuthedAssistantSettingsRoute
   '/dashboard': typeof AuthedDashboardRoute
   '/integration-settings': typeof AuthedIntegrationSettingsRoute
+  '/oauth-consent': typeof AuthedOauthConsentRoute
+  '/oauth-success': typeof AuthedOauthSuccessRoute
   '/orders': typeof AuthedOrdersRoute
   '/settings': typeof AuthedSettingsRoute
   '/support': typeof AuthedSupportRoute
@@ -107,10 +131,13 @@ export interface FileRoutesById {
   '/$': typeof SplatRoute
   '/_authed': typeof AuthedRouteWithChildren
   '/login': typeof LoginRoute
+  '/_authed/404': typeof Authed404Route
   '/_authed/agent': typeof AuthedAgentRoute
   '/_authed/assistant-settings': typeof AuthedAssistantSettingsRoute
   '/_authed/dashboard': typeof AuthedDashboardRoute
   '/_authed/integration-settings': typeof AuthedIntegrationSettingsRoute
+  '/_authed/oauth-consent': typeof AuthedOauthConsentRoute
+  '/_authed/oauth-success': typeof AuthedOauthSuccessRoute
   '/_authed/orders': typeof AuthedOrdersRoute
   '/_authed/settings': typeof AuthedSettingsRoute
   '/_authed/support': typeof AuthedSupportRoute
@@ -121,10 +148,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/login'
+    | '/404'
     | '/agent'
     | '/assistant-settings'
     | '/dashboard'
     | '/integration-settings'
+    | '/oauth-consent'
+    | '/oauth-success'
     | '/orders'
     | '/settings'
     | '/support'
@@ -133,10 +163,13 @@ export interface FileRouteTypes {
     | '/'
     | '/$'
     | '/login'
+    | '/404'
     | '/agent'
     | '/assistant-settings'
     | '/dashboard'
     | '/integration-settings'
+    | '/oauth-consent'
+    | '/oauth-success'
     | '/orders'
     | '/settings'
     | '/support'
@@ -146,10 +179,13 @@ export interface FileRouteTypes {
     | '/$'
     | '/_authed'
     | '/login'
+    | '/_authed/404'
     | '/_authed/agent'
     | '/_authed/assistant-settings'
     | '/_authed/dashboard'
     | '/_authed/integration-settings'
+    | '/_authed/oauth-consent'
+    | '/_authed/oauth-success'
     | '/_authed/orders'
     | '/_authed/settings'
     | '/_authed/support'
@@ -192,6 +228,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LoginRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authed/404': {
+      id: '/_authed/404'
+      path: '/404'
+      fullPath: '/404'
+      preLoaderRoute: typeof Authed404RouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/agent': {
       id: '/_authed/agent'
       path: '/agent'
@@ -220,6 +263,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthedIntegrationSettingsRouteImport
       parentRoute: typeof AuthedRoute
     }
+    '/_authed/oauth-consent': {
+      id: '/_authed/oauth-consent'
+      path: '/oauth-consent'
+      fullPath: '/oauth-consent'
+      preLoaderRoute: typeof AuthedOauthConsentRouteImport
+      parentRoute: typeof AuthedRoute
+    }
+    '/_authed/oauth-success': {
+      id: '/_authed/oauth-success'
+      path: '/oauth-success'
+      fullPath: '/oauth-success'
+      preLoaderRoute: typeof AuthedOauthSuccessRouteImport
+      parentRoute: typeof AuthedRoute
+    }
     '/_authed/orders': {
       id: '/_authed/orders'
       path: '/orders'
@@ -245,20 +302,26 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthedRouteChildren {
+  Authed404Route: typeof Authed404Route
   AuthedAgentRoute: typeof AuthedAgentRoute
   AuthedAssistantSettingsRoute: typeof AuthedAssistantSettingsRoute
   AuthedDashboardRoute: typeof AuthedDashboardRoute
   AuthedIntegrationSettingsRoute: typeof AuthedIntegrationSettingsRoute
+  AuthedOauthConsentRoute: typeof AuthedOauthConsentRoute
+  AuthedOauthSuccessRoute: typeof AuthedOauthSuccessRoute
   AuthedOrdersRoute: typeof AuthedOrdersRoute
   AuthedSettingsRoute: typeof AuthedSettingsRoute
   AuthedSupportRoute: typeof AuthedSupportRoute
 }
 
 const AuthedRouteChildren: AuthedRouteChildren = {
+  Authed404Route: Authed404Route,
   AuthedAgentRoute: AuthedAgentRoute,
   AuthedAssistantSettingsRoute: AuthedAssistantSettingsRoute,
   AuthedDashboardRoute: AuthedDashboardRoute,
   AuthedIntegrationSettingsRoute: AuthedIntegrationSettingsRoute,
+  AuthedOauthConsentRoute: AuthedOauthConsentRoute,
+  AuthedOauthSuccessRoute: AuthedOauthSuccessRoute,
   AuthedOrdersRoute: AuthedOrdersRoute,
   AuthedSettingsRoute: AuthedSettingsRoute,
   AuthedSupportRoute: AuthedSupportRoute,

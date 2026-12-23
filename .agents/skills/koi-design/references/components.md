@@ -32,6 +32,7 @@ How a chosen component looks and behaves is in `docs/spec/components/<Name>.md`;
 | A number from a range, applied at once | Slider | Input for an exact number |
 | Key-value pairs a form saves (headers, env vars) | MapEditor | rows of Inputs |
 | Unique values a form saves (tags, hosts) | SetEditor | MapEditor |
+| Read-only label and value pairs (developer, website) | a `dl` grid: `dt` in `small` `text-muted`, column gap wider than row gap | pairs of `div` and `span`, MapEditor |
 | Importing files; drop is a shortcut, never the only path | DropZone | a hand-built drop area |
 | Nothing to show: empty, no match, failed to load | Empty (not in a Card for its own sake) | Skeleton |
 | Known layout, unknown data | Skeleton | Spinner |
@@ -42,7 +43,7 @@ How a chosen component looks and behaves is in `docs/spec/components/<Name>.md`;
 | Rendered markdown / rich HTML | Prose (`md` for articles, `sm` among UI text) | hand-styled `h1` / `ul` / `code` |
 | Grouping related content | Card | a hand-drawn bordered box |
 
-Not in Koi yet: date picker, free-text autocomplete. A new component needs a spec before it ships in the library.
+Not in Koi yet: date picker, free-text autocomplete, description list. A new component needs a spec before it ships in the library.
 
 ## Buttons
 

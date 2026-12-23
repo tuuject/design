@@ -7,6 +7,7 @@ export const nav: Catalog<typeof source> = {
     business: 'Business',
     assistant: 'AI assistant',
     account: 'Account',
+    status: 'Status states',
   },
   pages: {
     dashboard: 'Dashboard',
@@ -16,6 +17,9 @@ export const nav: Catalog<typeof source> = {
     assistantSettings: 'Assistant settings',
     integrationSettings: 'Integration',
     settings: 'Profile settings',
+    notFound: '404',
+    oauthConsent: 'OAuth consent',
+    oauthSuccess: 'OAuth success',
   },
   keywords: {
     dashboard: ['home', 'overview', 'stats', 'revenue', 'summary'],
@@ -25,5 +29,8 @@ export const nav: Catalog<typeof source> = {
     assistantSettings: ['model', 'permissions', 'scheduled messages', 'review', 'settings', 'bot'],
     integrationSettings: ['API', 'endpoint', 'headers', 'allowed origins', 'CORS', 'webhook'],
     settings: ['profile', 'nickname', 'email', 'role', 'notifications', 'account'],
+    notFound: ['404', 'not found', 'missing', 'error page', 'missing page'],
+    oauthConsent: ['authorize', 'permissions', 'third-party app', 'consent', 'scope', 'grant'],
+    oauthSuccess: ['authorized', 'granted', 'done', 'success', 'confirmation'],
   },
 };

@@ -11,4 +11,6 @@ export const titles: Catalog<typeof source> = {
   integrationSettings: 'Integration settings',
   settings: 'Profile settings',
   notFound: 'Page not found',
+  oauthConsent: 'OAuth consent',
+  oauthSuccess: 'OAuth authorized',
 };

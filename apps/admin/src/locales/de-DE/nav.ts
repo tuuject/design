@@ -7,6 +7,7 @@ export const nav: Catalog<typeof source> = {
     business: 'Geschäftsbetrieb',
     assistant: 'KI-Assistent',
     account: 'Benutzerkonto',
+    status: 'Statusseiten',
   },
   pages: {
     dashboard: 'Dashboard',
@@ -16,6 +17,9 @@ export const nav: Catalog<typeof source> = {
     assistantSettings: 'Assistentenkonfiguration',
     integrationSettings: 'Integrationseinstellungen',
     settings: 'Persönliche Einstellungen',
+    notFound: '404',
+    oauthConsent: 'OAuth-Zustimmung',
+    oauthSuccess: 'OAuth-Erfolg',
   },
   keywords: {
     dashboard: ['Startseite', 'Übersicht', 'Statistik', 'Umsatz', 'dashboard', 'home'],
@@ -25,5 +29,8 @@ export const nav: Catalog<typeof source> = {
     assistantSettings: ['Modell', 'Berechtigungen', 'geplante Nachrichten', 'Prüfung', 'Einstellungen', 'assistant'],
     integrationSettings: ['Schnittstelle', 'API', 'Anfrageheader', 'zulässige Ursprünge', 'CORS', 'integration'],
     settings: ['Profil', 'Spitzname', 'E-Mail', 'Rolle', 'Benachrichtigungen', 'Konto', 'settings'],
+    notFound: ['404', 'nicht gefunden', 'fehlt', 'Fehlerseite'],
+    oauthConsent: ['autorisieren', 'Berechtigungen', 'App von Drittanbietern', 'Zustimmung', 'Scope', 'genehmigen'],
+    oauthSuccess: ['autorisiert', 'erteilt', 'fertig', 'Erfolg', 'Bestätigung'],
   },
 };

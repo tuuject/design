@@ -7,6 +7,7 @@ export const nav: Catalog<typeof source> = {
     business: 'الأعمال',
     assistant: 'المساعد الذكي',
     account: 'الحساب',
+    status: 'صفحات الحالة',
   },
   pages: {
     dashboard: 'لوحة المعلومات',
@@ -16,6 +17,9 @@ export const nav: Catalog<typeof source> = {
     assistantSettings: 'إعدادات المساعد',
     integrationSettings: 'إعدادات التكامل',
     settings: 'الإعدادات الشخصية',
+    notFound: '404',
+    oauthConsent: 'الموافقة على OAuth',
+    oauthSuccess: 'نجاح OAuth',
   },
   keywords: {
     dashboard: ['الرئيسية', 'نظرة عامة', 'إحصاءات', 'الإيرادات', 'dashboard', 'home'],
@@ -25,5 +29,8 @@ export const nav: Catalog<typeof source> = {
     assistantSettings: ['النموذج', 'الصلاحيات', 'الرسائل المجدولة', 'المراجعة', 'الإعدادات', 'assistant', 'settings'],
     integrationSettings: ['واجهة برمجية', 'API', 'ترويسات HTTP', 'المصادر المسموح بها', 'CORS', 'integration'],
     settings: ['الملف الشخصي', 'الاسم المستعار', 'البريد الإلكتروني', 'الدور', 'الإشعارات', 'profile', 'account'],
+    notFound: ['404', 'غير موجودة', 'مفقودة', 'صفحة خطأ'],
+    oauthConsent: ['تفويض', 'أذونات', 'تطبيق من طرف ثالث', 'موافقة', 'نطاق', 'منح'],
+    oauthSuccess: ['تم التفويض', 'ممنوحة', 'تم', 'نجاح', 'تأكيد'],
   },
 };

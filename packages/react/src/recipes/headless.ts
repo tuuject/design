@@ -1,7 +1,8 @@
-// The headless adapter: the only file that knows which library renders the DOM (Base UI today). Recipes read
-// component state and measured sizes through these names, never through the library's own data-* attributes
-// or CSS variables, so supporting a second library (Kobalte, for Solid) means editing this file, not every
-// recipe: widen a selector to `:is([data-checked], [data-kb-checked])`, chain a variable's fallback.
+// The headless adapter: the only file that knows which library renders the DOM (Base UI today, plus DayPicker for a
+// calendar's month grid). Recipes read component state and measured sizes through these names, never through the
+// library's own data-* attributes or CSS variables, so supporting a second library (Kobalte, for Solid) means editing
+// this file, not every recipe: widen a selector to `:is([data-checked], [data-kb-checked])`, chain a variable's
+// fallback.
 //
 // Standard HTML and ARIA stay in the recipes as they are (`:disabled`, `[aria-invalid=true]`,
 // `[aria-current=page]`, `[aria-pressed]`, `[aria-busy=true]`): any library has to render those.
@@ -40,6 +41,10 @@ export const state = {
   selected: '[data-active]',
   /** The item a pointer or the arrow keys are on, in a list or menu. */
   highlighted: '[data-highlighted]',
+  /** The calendar day it is today. */
+  dayToday: '[data-today]',
+  /** A calendar day of the month before or after the one shown. */
+  dayOutside: '[data-outside]',
   /** The first frame after mounting: transition from here. */
   entering: '[data-starting-style]',
   /** Closing: transition to here, then it unmounts. */

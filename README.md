@@ -56,6 +56,6 @@ pnpm publish:packages   # checks versions, builds, publishes in dependency order
 | --- | --- |
 | `packages/tokens` | `src/tokens.json` → CSS variables, Panda preset, theme-init script, plain numbers for every size, runtime palettes, React Native values. Contrast checks. |
 | `packages/core` | Each component's props contract, UI copy and pure helpers, shared by web and native. No DOM. |
-| `packages/react` | Web components: Button, IconButton, Spinner, Skeleton, Badge, Divider, Card, Alert, Link, Field, Input, Textarea, Select, SelectPanel, Checkbox, RadioGroup, Switch, Tabs, Tooltip, Avatar, Progress, Dialog, Pagination, Tag, Toast. |
+| `packages/react` | Web components: Button, IconButton, Spinner, Skeleton, Badge, Divider, Card, Alert, Link, Field, Input, Textarea, Select, SelectPanel, DatePicker, TimePicker, DateTimePicker, DateRangePicker, TimeRangePicker, DateTimeRangePicker, Checkbox, RadioGroup, Switch, Tabs, Tooltip, Avatar, Progress, Dialog, Pagination, Tag, Toast. |
 | `packages/native` | Expo components on Tamagui. So far the Tamagui config, built from the tokens. |
 | `apps/storybook` | Storybook: an introduction to Koi and every component's stories. Also the visual test bed (`pnpm shots`). |

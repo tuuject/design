@@ -80,7 +80,8 @@ Durations and curves are not in `tokens.json` yet: this section is their source,
 ## Choosing a component
 
 - Searchable choice from a fixed list is SelectPanel; a modal search over commands or site results is CommandPalette. A dropdown of actions or links is Menu; a panel of controls is Popover; a panel from the screen edge is Drawer; nothing to show is Empty. App navigation is NavMenu, vertical or horizontal. Tables are plain Table parts and DataTable; sorting, filtering and selection logic come from the app or a headless table library.
-- Not included: a date picker, free-text autocomplete.
+- A day is DatePicker, a time of day TimePicker, both together DateTimePicker; each has a range version (DateRangePicker, TimeRangePicker, DateTimeRangePicker) for a start and an end picked as one value.
+- Not included: free-text autocomplete.
 
 ## Source
 

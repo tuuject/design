@@ -183,6 +183,27 @@ try {
     JSON.stringify(none),
   );
 
+  // --- A clock reads hours first from the left in every language; a range's start still comes first -------------
+  for (const [direction, rtl] of [
+    ['ltr', false],
+    ['rtl', true],
+  ]) {
+    await open('clock', direction);
+    const [startHour, startMinute, endHour] = await page
+      .getByRole('listbox')
+      .evaluateAll((lists) => lists.map((l) => l.getBoundingClientRect().x));
+    check(
+      `Time columns put hours left of minutes (${direction})`,
+      startHour < startMinute,
+      `hours ${round(startHour)}, minutes ${round(startMinute)}`,
+    );
+    check(
+      `A time range's start comes first in reading order (${direction})`,
+      rtl ? startHour > endHour : startHour < endHour,
+      `start ${round(startHour)}, end ${round(endHour)}`,
+    );
+  }
+
   // --- Long text: heights in a row, and one unbreakable word in a narrow column -------------------------------
   await open('row-height-story', 'ltr');
   const heights = await page.evaluate(() => {

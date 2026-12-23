@@ -9,6 +9,7 @@ import {
   SelectPanel,
   Tag,
   Textarea,
+  TimeRangePicker,
 } from '@tuuject/koi-react';
 import { css, cx } from '@tuuject/koi-react/styled-system/css';
 import type { Meta, StoryObj } from '@storybook/react-vite';
@@ -175,6 +176,13 @@ export const ScopedRtl: Story = {
         <Probes />
       </DirectionProvider>
     </div>
+  ),
+};
+
+/** Two pairs of time columns: the pairs follow the reading direction, the hours and minutes in one don't. */
+export const Clock: Story = {
+  render: () => (
+    <TimeRangePicker aria-label="Öffnungszeiten" defaultOpen defaultValue={{ start: '09:30', end: '18:00' }} />
   ),
 };
 

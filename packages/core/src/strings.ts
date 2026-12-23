@@ -60,6 +60,33 @@ export const strings = {
   /** Shown under a field whose key or value repeats another row. */
   duplicateKey: '键名不能重复',
   duplicateValue: '值不能重复',
+  /**
+   * The language the date and time pickers write in: a BCP 47 tag, not copy. Month and weekday names, digits, the
+   * order of a date and the first day of the week all come from it. Replace it together with the rest.
+   */
+  locale: 'zh-CN',
+  datePlaceholder: '选择日期',
+  timePlaceholder: '选择时间',
+  dateTimePlaceholder: '选择日期和时间',
+  dateRangePlaceholder: '选择日期范围',
+  timeRangePlaceholder: '选择时间范围',
+  dateTimeRangePlaceholder: '选择日期和时间范围',
+  prevMonth: '上个月',
+  nextMonth: '下个月',
+  /** The accessible names of the calendar's year and month selects, and of the time columns. */
+  year: '年',
+  month: '月',
+  hour: '时',
+  minute: '分',
+  /** The two ends of a range. */
+  rangeStart: '开始',
+  rangeEnd: '结束',
+  /** Beside the end of an overnight time range. */
+  nextDay: '次日',
+  /** The pickers' footer. */
+  now: '此刻',
+  clear: '清除',
+  confirm: '确定',
 };
 
 /** The full copy table: every string Koi writes, with Koi's Simplified Chinese defaults. */

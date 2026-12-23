@@ -39,7 +39,7 @@ dirs.filter(existsSync).forEach(walk);
 
 // Rule 5: the names a file imports from the headless library, which its top-level type and interface
 // declarations (the public props and whatever they're built from) must not mention.
-const IMPORT = /import\s+(?:type\s+)?(\{[^}]*\}|\*\s+as\s+\w+|\w+)\s+from\s+'@base-ui\/react[^']*'/g;
+const IMPORT = /import\s+(?:type\s+)?(\{[^}]*\}|\*\s+as\s+\w+|\w+)\s+from\s+'@(?:base-ui|daypicker)\/react[^']*'/g;
 const importedNames = (src) =>
   [...src.matchAll(IMPORT)].flatMap(([, spec]) =>
     spec.startsWith('{')

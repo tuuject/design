@@ -3,8 +3,8 @@ import { defineSlotRecipe } from '@pandacss/dev/define';
 import { toPx } from './dimensions.js';
 import { state, vars } from './headless.js';
 
-// The panel Menu and Popover share: Menu draws rows in it, Popover draws its own content. Same look as
-// SelectPanel's panel (docs/spec/components/Menu.md), so every floating list in Koi reads the same.
+// The panel Menu, Popover and the date and time pickers share: Menu draws rows in it, the others their own content.
+// Same look as SelectPanel's panel (docs/spec/components/Menu.md), so every floating list in Koi reads the same.
 // Popup, header and body transition from `state.entering` when they open and to `state.exiting` when they close.
 export const floatingPanel = defineSlotRecipe({
   className: 'koi-floating-panel',
@@ -150,6 +150,13 @@ export const floatingPanel = defineSlotRecipe({
       list: { body: { p: '1' } },
       // A Popover holds arbitrary markup: give it the panel's inner air.
       panel: { body: { p: '3' } },
+      // A date or time picker: a calendar has a fixed size, so the panel takes its content's, up to the viewport's.
+      picker: {
+        popup: { minWidth: '0', maxWidth: vars.availableWidth, maxHeight: vars.availableHeight },
+        // Scrolled to a focused day, it leaves room for the ring.
+        body: { p: '3', scrollPaddingBlock: '2' },
+        footer: { display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '2', p: '3' },
+      },
     },
   },
   defaultVariants: { content: 'list' },

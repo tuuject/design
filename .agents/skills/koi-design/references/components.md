@@ -29,6 +29,8 @@ How a chosen component looks and behaves is in `docs/spec/components/<Name>.md`;
 | 2–5 visible exclusive options | RadioGroup | Select |
 | Short list (≤ ~15) | Select (native) | SelectPanel |
 | Groups, rich rows, search | SelectPanel | Select |
+| A day, a time, or both | DatePicker, TimePicker, DateTimePicker | Input `type="date"` |
+| A start and an end picked together | DateRangePicker, TimeRangePicker, DateTimeRangePicker | two pickers, unless an end may stay open |
 | A number from a range, applied at once | Slider | Input for an exact number |
 | Key-value pairs a form saves (headers, env vars) | MapEditor | rows of Inputs |
 | Unique values a form saves (tags, hosts) | SetEditor | MapEditor |
@@ -42,7 +44,7 @@ How a chosen component looks and behaves is in `docs/spec/components/<Name>.md`;
 | Rendered markdown / rich HTML | Prose (`md` for articles, `sm` among UI text) | hand-styled `h1` / `ul` / `code` |
 | Grouping related content | Card | a hand-drawn bordered box |
 
-Not in Koi yet: date picker, free-text autocomplete. A new component needs a spec before it ships in the library.
+Not in Koi yet: free-text autocomplete. A new component needs a spec before it ships in the library.
 
 ## Buttons
 

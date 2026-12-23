@@ -16,6 +16,8 @@ export * from './checkbox.js';
 export * from './collection-editor.js';
 export * from './command-palette.js';
 export * from './common.js';
+export * from './date-format.js';
+export * from './date-time.js';
 export * from './dialog.js';
 export * from './divider.js';
 export * from './drawer.js';

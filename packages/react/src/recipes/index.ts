@@ -3,6 +3,7 @@ import { avatar } from './avatar.js';
 import { badge } from './badge.js';
 import { breadcrumb } from './breadcrumb.js';
 import { button } from './button.js';
+import { calendar } from './calendar.js';
 import { card } from './card.js';
 import { chatBubble } from './chat-bubble.js';
 import { checkbox } from './checkbox.js';
@@ -20,6 +21,7 @@ import { link } from './link.js';
 import { navMenu } from './nav-menu.js';
 import { pageHeader } from './page-header.js';
 import { pagination } from './pagination.js';
+import { picker } from './picker.js';
 import { progress } from './progress.js';
 import { prose } from './prose.js';
 import { radioGroup } from './radio-group.js';
@@ -32,6 +34,7 @@ import { table } from './table.js';
 import { tabs } from './tabs.js';
 import { tag } from './tag.js';
 import { textarea } from './textarea.js';
+import { timeColumns } from './time-columns.js';
 import { toast } from './toast.js';
 import { tooltip } from './tooltip.js';
 
@@ -42,6 +45,7 @@ export const slotRecipes = {
   avatar,
   badge,
   breadcrumb,
+  calendar,
   card,
   checkbox,
   collectionEditor,
@@ -57,6 +61,7 @@ export const slotRecipes = {
   navMenu,
   pageHeader,
   pagination,
+  picker,
   progress,
   radioGroup,
   select,
@@ -67,6 +72,7 @@ export const slotRecipes = {
   table,
   tabs,
   tag,
+  timeColumns,
   toast,
   tooltip,
 };

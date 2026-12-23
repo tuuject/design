@@ -12,6 +12,7 @@ import { sectionedForm as sectionedFormAr } from './ar/sectioned-form';
 import { sectionedPage as sectionedPageAr } from './ar/sectioned-page';
 import { settings as settingsAr } from './ar/settings';
 import { shell as shellAr } from './ar/shell';
+import { status as statusAr } from './ar/status';
 import { support as supportAr } from './ar/support';
 import { titles as titlesAr } from './ar/titles';
 import type { Catalog } from './catalog';
@@ -29,6 +30,7 @@ import { sectionedForm as sectionedFormDe } from './de-DE/sectioned-form';
 import { sectionedPage as sectionedPageDe } from './de-DE/sectioned-page';
 import { settings as settingsDe } from './de-DE/settings';
 import { shell as shellDe } from './de-DE/shell';
+import { status as statusDe } from './de-DE/status';
 import { support as supportDe } from './de-DE/support';
 import { titles as titlesDe } from './de-DE/titles';
 import { agent as agentEn } from './en/agent';
@@ -45,6 +47,7 @@ import { sectionedForm as sectionedFormEn } from './en/sectioned-form';
 import { sectionedPage as sectionedPageEn } from './en/sectioned-page';
 import { settings as settingsEn } from './en/settings';
 import { shell as shellEn } from './en/shell';
+import { status as statusEn } from './en/status';
 import { support as supportEn } from './en/support';
 import { titles as titlesEn } from './en/titles';
 import { agent as agentZh } from './zh-CN/agent';
@@ -61,6 +64,7 @@ import { sectionedForm as sectionedFormZh } from './zh-CN/sectioned-form';
 import { sectionedPage as sectionedPageZh } from './zh-CN/sectioned-page';
 import { settings as settingsZh } from './zh-CN/settings';
 import { shell as shellZh } from './zh-CN/shell';
+import { status as statusZh } from './zh-CN/status';
 import { support as supportZh } from './zh-CN/support';
 import { titles as titlesZh } from './zh-CN/titles';
 
@@ -86,6 +90,7 @@ const zhCN = {
   integrationSettings: integrationSettingsZh,
   sectionedForm: sectionedFormZh,
   sectionedPage: sectionedPageZh,
+  status: statusZh,
 };
 
 const en: Catalog<typeof zhCN> = {
@@ -105,6 +110,7 @@ const en: Catalog<typeof zhCN> = {
   integrationSettings: integrationSettingsEn,
   sectionedForm: sectionedFormEn,
   sectionedPage: sectionedPageEn,
+  status: statusEn,
 };
 
 const deDE: Catalog<typeof zhCN> = {
@@ -124,6 +130,7 @@ const deDE: Catalog<typeof zhCN> = {
   integrationSettings: integrationSettingsDe,
   sectionedForm: sectionedFormDe,
   sectionedPage: sectionedPageDe,
+  status: statusDe,
 };
 
 const ar: Catalog<typeof zhCN> = {
@@ -143,6 +150,7 @@ const ar: Catalog<typeof zhCN> = {
   integrationSettings: integrationSettingsAr,
   sectionedForm: sectionedFormAr,
   sectionedPage: sectionedPageAr,
+  status: statusAr,
 };
 
 export const resources = {

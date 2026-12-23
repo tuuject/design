@@ -2,6 +2,7 @@ import arrowRight from '@iconify-icons/fa7-solid/arrow-right';
 import arrowsRotate from '@iconify-icons/fa7-solid/arrows-rotate';
 import bars from '@iconify-icons/fa7-solid/bars';
 import briefcase from '@iconify-icons/fa7-solid/briefcase';
+import circleInfo from '@iconify-icons/fa7-solid/circle-info';
 import download from '@iconify-icons/fa7-solid/download';
 import eye from '@iconify-icons/fa7-solid/eye';
 import gaugeHigh from '@iconify-icons/fa7-solid/gauge-high';
@@ -56,3 +57,5 @@ export const RobotIcon = icon(robot);
 export const BriefcaseIcon = icon(briefcase);
 // The account section: a person with a gear, since it holds 个人设置.
 export const UserIcon = icon(userGear);
+// The status pages section (404, the OAuth consent screens).
+export const StatusIcon = icon(circleInfo);

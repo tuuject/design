@@ -51,7 +51,18 @@ async function openByButton(page) {
   );
 }
 
-const ALL = ['仪表盘', '订单管理', '客服会话', '对话示例', '助手配置', '接入设置', '个人设置'];
+const ALL = [
+  '仪表盘',
+  '订单管理',
+  '客服会话',
+  '对话示例',
+  '助手配置',
+  '接入设置',
+  '404',
+  'OAuth 确认页面',
+  'OAuth 确认成功',
+  '个人设置',
+];
 
 // --- Helpers for the record-only flows below. ---
 
@@ -89,7 +100,7 @@ async function expectFreshBrowse(page) {
   await expectRows(page, ALL);
   await poll(
     () => palette(page),
-    (p) => p.query === '' && p.groups.join('|') === '概览|业务|智能助手|账户',
+    (p) => p.query === '' && p.groups.join('|') === '概览|业务|智能助手|状态提示|账户',
     'a fresh opening should have an empty query and the grouped list',
   );
 }
@@ -140,7 +151,7 @@ export default [
       await expectRows(page, ALL);
       await poll(
         () => palette(page),
-        (p) => p.groups.join('|') === '概览|业务|智能助手|账户',
+        (p) => p.groups.join('|') === '概览|业务|智能助手|状态提示|账户',
         'groups should be the navigation groups',
       );
     },
@@ -366,7 +377,7 @@ export default [
       await page.keyboard.type('   ');
       await poll(
         () => palette(page),
-        (p) => p.groups.length === 4,
+        (p) => p.groups.length === 5,
         'blank input should keep the grouped list',
       );
     },

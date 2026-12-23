@@ -396,3 +396,51 @@ export async function saveAssistantSettings(
   assistantSettings = next;
   return structuredClone(next);
 }
+
+// --- OAuth consent (the /oauth-consent and /oauth-success demo pages) ---
+
+/**
+ * The third-party app on the consent screen. Its name, developer and home page are the app's own data, exactly as a
+ * real authorization server sends them: shown as they are, in whatever script they were written. Everything a person
+ * reads about the request (the scopes' labels and descriptions, the buttons) lives in the catalog.
+ */
+export interface OAuthApp {
+  name: string;
+  developer: string;
+  website: string;
+}
+
+export const OAUTH_APP: OAuthApp = {
+  name: 'Aurora Shop',
+  developer: 'Aurora Labs',
+  website: 'https://aurora.example.com',
+};
+
+/** A scope's id. `status.scopes.<id>` in the catalog holds its label and description. */
+export type OAuthScopeId = 'profile' | 'email' | 'orders' | 'customers' | 'webhooks';
+
+export interface OAuthScope {
+  id: OAuthScopeId;
+  /** Required scopes come with the app and cannot be declined; the rest are the ones the user may add. */
+  required: boolean;
+}
+
+export const OAUTH_SCOPES: OAuthScope[] = [
+  { id: 'profile', required: true },
+  { id: 'email', required: true },
+  { id: 'orders', required: false },
+  { id: 'customers', required: false },
+  { id: 'webhooks', required: false },
+];
+
+/** What the demo account has granted so far: the required scopes, until the consent page changes it. */
+let grantedScopes: OAuthScopeId[] = OAUTH_SCOPES.filter((scope) => scope.required).map((scope) => scope.id);
+
+export function grantedOAuthScopes(): OAuthScopeId[] {
+  return [...grantedScopes];
+}
+
+/** Records what the user approved, the way a real server would once the consent screen is accepted. */
+export function grantOAuthScopes(ids: readonly OAuthScopeId[]): void {
+  grantedScopes = [...ids];
+}

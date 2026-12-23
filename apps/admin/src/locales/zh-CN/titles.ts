@@ -9,4 +9,6 @@ export const titles = {
   integrationSettings: '接入设置',
   settings: '个人设置',
   notFound: '页面不存在',
+  oauthConsent: 'OAuth 授权确认',
+  oauthSuccess: 'OAuth 授权成功',
 };

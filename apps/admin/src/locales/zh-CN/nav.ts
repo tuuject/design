@@ -9,6 +9,7 @@ export const nav = {
     business: '业务',
     assistant: '智能助手',
     account: '账户',
+    status: '状态提示',
   },
   pages: {
     dashboard: '仪表盘',
@@ -18,6 +19,9 @@ export const nav = {
     assistantSettings: '助手配置',
     integrationSettings: '接入设置',
     settings: '个人设置',
+    notFound: '404',
+    oauthConsent: 'OAuth 确认页面',
+    oauthSuccess: 'OAuth 确认成功',
   },
   keywords: {
     dashboard: ['首页', '概览', '统计', '营收', 'dashboard', 'home'],
@@ -28,5 +32,8 @@ export const nav = {
     assistantSettings: ['模型', '权限', '定时消息', '审核', '设置', 'assistant', 'settings'],
     integrationSettings: ['接口', 'API', '请求头', '允许来源', '跨域', 'CORS', 'integration'],
     settings: ['个人资料', '昵称', '邮箱', '角色', '通知', 'profile', 'account', 'settings'],
+    notFound: ['404', '页面不存在', '找不到', '错误页', 'not found', 'error'],
+    oauthConsent: ['授权', '权限', '第三方应用', '确认', 'oauth', 'consent', 'scope'],
+    oauthSuccess: ['授权成功', '已授权', '完成', 'oauth', 'success', 'granted'],
   },
 };

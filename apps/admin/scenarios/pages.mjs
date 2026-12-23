@@ -4,6 +4,9 @@
 // the same scenes run in every language.
 
 const PHONE = { width: 390, height: 844 };
+// Taller than the default: the consent page's sections fit, so its floating bar settles below the last one instead of
+// sticking to the viewport's bottom edge (where a full-page shot would show it over the last section).
+const TALL = { width: 1440, height: 1240 };
 
 /** The first button outside a form: the toolbar's primary action where a page has one (新增 on orders). */
 const firstMainButton = (page) => page.locator('main button:not(form button):visible').first();
@@ -46,6 +49,34 @@ export default [
   { name: 'assistant-settings-phone', path: '/assistant-settings', viewport: PHONE, fullPage: true, only: 'shot' },
   { name: 'integration-settings', path: '/integration-settings', fullPage: true, only: 'shot' },
   { name: 'settings', path: '/settings', fullPage: true, only: 'shot' },
+  { name: 'status-404', path: '/404', ready: 'button', only: 'shot' },
+  { name: 'oauth-consent', path: '/oauth-consent', viewport: TALL, fullPage: true, only: 'shot' },
+  {
+    // The extra permissions, ticked: the shot shows the choice the page exists to offer.
+    name: 'oauth-consent-extra',
+    path: '/oauth-consent',
+    viewport: TALL,
+    only: 'shot',
+    steps: async ({ page }) => {
+      await page.getByRole('checkbox').first().click();
+    },
+  },
+  { name: 'oauth-success', path: '/oauth-success', only: 'shot' },
+  {
+    // The whole consent flow: tick an extra permission, approve, and land on the confirmation with it granted.
+    // Pins zh-CN because it finds the buttons by their translated names.
+    name: 'oauth-flow',
+    path: '/oauth-consent',
+    lang: 'zh-CN',
+    only: 'record',
+    steps: async ({ page, pause }) => {
+      await page.getByRole('checkbox').first().click();
+      await pause(600);
+      await page.getByRole('button', { name: '同意授权' }).click();
+      await page.waitForURL('**/oauth-success');
+      await page.waitForSelector('main h1');
+    },
+  },
   { name: 'not-found', path: '/no-such-page', ready: 'button', only: 'shot' },
   { name: 'horizontal-nav', path: '/dashboard', ui: { navLayout: 'horizontal' }, only: 'shot' },
   { name: 'collapsed-rail', path: '/dashboard', ui: { sidebarCollapsed: true }, only: 'shot' },

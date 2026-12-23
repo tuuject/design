@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react';
-import { BriefcaseIcon, LayoutIcon, RobotIcon, UserIcon } from './components/icons';
+import { BriefcaseIcon, LayoutIcon, RobotIcon, StatusIcon, UserIcon } from './components/icons';
 import type { TranslationCatalog } from './locales/resources';
 
 /**
@@ -22,7 +22,10 @@ export type NavTo =
   | '/agent'
   | '/assistant-settings'
   | '/integration-settings'
-  | '/settings';
+  | '/settings'
+  | '/404'
+  | '/oauth-consent'
+  | '/oauth-success';
 
 /**
  * A page's key in `nav.pages` and `nav.keywords`. Keywords are more words the page search finds the page by
@@ -69,6 +72,15 @@ export const NAV_GROUPS: NavGroup[] = [
       { page: 'agent', to: '/agent' },
       { page: 'assistantSettings', to: '/assistant-settings' },
       { page: 'integrationSettings', to: '/integration-settings' },
+    ],
+  },
+  {
+    group: 'status',
+    icon: StatusIcon,
+    children: [
+      { page: 'notFound', to: '/404' },
+      { page: 'oauthConsent', to: '/oauth-consent' },
+      { page: 'oauthSuccess', to: '/oauth-success' },
     ],
   },
   {

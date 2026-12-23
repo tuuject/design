@@ -29,17 +29,19 @@ function OAuthSuccessPage() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '4',
+        gap: '6',
         textAlign: 'center',
       })}
     >
-      <SuccessIcon size={48} className={css({ flex: 'none', color: 'text-brand' })} />
-      <h1 className={css({ margin: '0', textStyle: 'heading-1', fontWeight: 'bold', color: 'text' })}>
-        {t('titles.oauthSuccess')}
-      </h1>
-      <p className={css({ margin: '0', textStyle: 'body', color: 'text-muted' })}>
-        {t('status.oauthSuccess.message', { app: OAUTH_APP.name })}
-      </p>
+      <SuccessIcon size={64} className={css({ flex: 'none', color: 'text-brand' })} />
+      <div className={css({ display: 'flex', flexDirection: 'column', gap: '2' })}>
+        <h1 className={css({ margin: '0', textStyle: 'heading-1', fontWeight: 'bold', color: 'text' })}>
+          {t('titles.oauthSuccess')}
+        </h1>
+        <p className={css({ margin: '0', textStyle: 'body', color: 'text-muted' })}>
+          {t('status.oauthSuccess.message', { app: OAUTH_APP.name })}
+        </p>
+      </div>
       <Card
         title={t('status.oauthSuccess.grantedTitle')}
         className={css({ width: 'min(420px, 100%)', boxSizing: 'border-box', textAlign: 'start' })}

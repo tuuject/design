@@ -16,12 +16,24 @@ export function NotFound() {
         flexDirection: 'column',
         alignItems: 'center',
         justifyContent: 'center',
-        gap: '4',
         textAlign: 'center',
       })}
     >
-      <p className={css({ margin: '0', textStyle: 'display', fontWeight: 'bold', color: 'text-brand' })}>404</p>
-      <p className={css({ margin: '0', textStyle: 'body', color: 'text-muted' })}>{t('notFound.message')}</p>
+      <p
+        className={css({
+          margin: '0',
+          marginBlockEnd: '6',
+          fontSize: '4rem',
+          lineHeight: 1,
+          fontWeight: 'bold',
+          color: 'text-brand',
+        })}
+      >
+        404
+      </p>
+      <p className={css({ margin: '0', marginBlockEnd: '4', textStyle: 'body', color: 'text-muted' })}>
+        {t('notFound.message')}
+      </p>
       <Button
         onClick={() => {
           window.location.assign('/');

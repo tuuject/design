@@ -12,9 +12,7 @@ export const status: Catalog<typeof source> = {
     developer: 'Developer',
     website: 'Website',
     basicTitle: 'Basic permissions',
-    basicDescription: 'Required for the app to work. They always apply once granted.',
     extraTitle: 'Extra permissions',
-    extraDescription: 'Optional. They are granted only when you tick them.',
     approve: 'Authorize',
   },
   scopes: {

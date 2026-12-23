@@ -12,9 +12,7 @@ export const status: Catalog<typeof source> = {
     developer: 'المطوّر',
     website: 'الموقع',
     basicTitle: 'الأذونات الأساسية',
-    basicDescription: 'ضرورية لعمل التطبيق، وتُطبَّق دائمًا بعد المنح.',
     extraTitle: 'الأذونات الإضافية',
-    extraDescription: 'اختيارية، ولا تُمنح إلا عند تحديدها.',
     approve: 'الموافقة',
   },
   scopes: {

@@ -12,9 +12,7 @@ export const status: Catalog<typeof source> = {
     developer: 'Anbieter',
     website: 'Website',
     basicTitle: 'Grundlegende Berechtigungen',
-    basicDescription: 'Erforderlich für den Betrieb der App. Sie gelten nach der Genehmigung immer.',
     extraTitle: 'Zusätzliche Berechtigungen',
-    extraDescription: 'Optional. Sie werden nur erteilt, wenn du sie ankreuzt.',
     approve: 'Genehmigen',
   },
   scopes: {

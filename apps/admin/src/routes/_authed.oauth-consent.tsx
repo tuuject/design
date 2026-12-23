@@ -21,11 +21,11 @@ const REQUIRED = OAUTH_SCOPES.filter((scope) => scope.required);
 const OPTIONAL = OAUTH_SCOPES.filter((scope) => !scope.required);
 const isOptional = (id: OAuthScopeId) => OPTIONAL.some((scope) => scope.id === id);
 
-const cardBody = css({ display: 'flex', flexDirection: 'column', gap: '4' });
-const section = css({ display: 'flex', flexDirection: 'column', gap: '3' });
-const sectionHead = css({ display: 'flex', flexDirection: 'column', gap: '1' });
+const cardBody = css({ display: 'flex', flexDirection: 'column', gap: '6' });
+const section = css({ display: 'flex', flexDirection: 'column', gap: '4' });
+const sectionHead = css({ display: 'flex', flexDirection: 'column', gap: '2' });
 const sectionTitle = css({ margin: '0', textStyle: 'heading-3', color: 'text' });
-const sectionDescription = css({ margin: '0', textStyle: 'small', color: 'text-muted' });
+const _sectionDescription = css({ margin: '0', textStyle: 'small', color: 'text-muted' });
 
 /**
  * The consent screen a third-party app shows before it can read an account: one centered box with the requesting
@@ -77,63 +77,68 @@ function OAuthConsentPage() {
           </div>
         </div>
 
-        <div className={css({ display: 'flex', flexDirection: 'column', gap: '1' })}>
-          <h1 className={css({ margin: '0', textStyle: 'heading-2', color: 'text' })}>
-            {t('status.oauthConsent.request', { app: OAUTH_APP.name })}
-          </h1>
-          <p className={css({ margin: '0', textStyle: 'body', color: 'text-muted' })}>
-            {t('status.oauthConsent.requestBody')}
-          </p>
-        </div>
+        <div className={css({ display: 'flex', flexDirection: 'column' })}>
+          <div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
+            <div className={css({ display: 'flex', flexDirection: 'column', gap: '3' })}>
+              <h1 className={css({ margin: '0', textStyle: 'heading-2', color: 'text' })}>
+                {t('status.oauthConsent.request', { app: OAUTH_APP.name })}
+              </h1>
+              <p className={css({ margin: '0', textStyle: 'body', color: 'text-muted' })}>
+                {t('status.oauthConsent.requestBody')}
+              </p>
+            </div>
 
-        <div
-          className={css({
-            display: 'grid',
-            gridTemplateColumns: 'auto minmax(0, 1fr)',
-            gap: '2',
-            alignItems: 'baseline',
-          })}
-        >
-          <span className={css({ textStyle: 'small', color: 'text-muted' })}>{t('status.oauthConsent.developer')}</span>
-          <span dir="auto" className={css({ textStyle: 'body', color: 'text' })}>
-            {OAUTH_APP.developer}
-          </span>
-          <span className={css({ textStyle: 'small', color: 'text-muted' })}>{t('status.oauthConsent.website')}</span>
-          {/* A URL is a technical string: left to right even on a right-to-left page. */}
-          <TechText className={css({ textStyle: 'body', color: 'text' })}>{OAUTH_APP.website}</TechText>
-        </div>
-
-        <Divider />
-
-        <div className={section}>
-          <div className={sectionHead}>
-            <h2 className={sectionTitle}>{t('status.oauthConsent.basicTitle')}</h2>
-            <p className={sectionDescription}>{t('status.oauthConsent.basicDescription')}</p>
+            <dl
+              className={css({
+                display: 'grid',
+                gridTemplateColumns: 'auto minmax(0, 1fr)',
+                rowGap: '2',
+                columnGap: '4',
+                alignItems: 'baseline',
+              })}
+            >
+              <dt className={css({ textStyle: 'small', color: 'text-muted' })}>{t('status.oauthConsent.developer')}</dt>
+              <dd dir="auto" className={css({ textStyle: 'body', color: 'text' })}>
+                {OAUTH_APP.developer}
+              </dd>
+              <dt className={css({ textStyle: 'small', color: 'text-muted' })}>{t('status.oauthConsent.website')}</dt>
+              {/* A URL is a technical string: left to right even on a right-to-left page. */}
+              <dd>
+                <TechText className={css({ textStyle: 'body', color: 'text' })}>{OAUTH_APP.website}</TechText>
+              </dd>
+            </dl>
           </div>
-          <div className={css({ display: 'flex', flexDirection: 'column', gap: '3' })}>
-            {REQUIRED.map((scope) => (
-              <ScopeRow key={scope.id} id={scope.id} />
-            ))}
-          </div>
-        </div>
 
-        <Divider />
+          <Divider />
 
-        <div className={section}>
-          <div className={sectionHead}>
-            <h2 className={sectionTitle}>{t('status.oauthConsent.extraTitle')}</h2>
-            <p className={sectionDescription}>{t('status.oauthConsent.extraDescription')}</p>
+          <div className={section}>
+            <div className={sectionHead}>
+              <h2 className={sectionTitle}>{t('status.oauthConsent.basicTitle')}</h2>
+            </div>
+            <div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
+              {REQUIRED.map((scope) => (
+                <ScopeRow key={scope.id} id={scope.id} />
+              ))}
+            </div>
           </div>
-          <div className={css({ display: 'flex', flexDirection: 'column', gap: '3' })}>
-            {OPTIONAL.map((scope) => (
-              <Checkbox
-                key={scope.id}
-                label={t(`status.scopes.${scope.id}.label`)}
-                description={t(`status.scopes.${scope.id}.description`)}
-                checked={extra.includes(scope.id)}
-                onCheckedChange={(checked) => toggle(scope.id, checked)}
-              />
-            ))}
+
+          <Divider />
+
+          <div className={section}>
+            <div className={sectionHead}>
+              <h2 className={sectionTitle}>{t('status.oauthConsent.extraTitle')}</h2>
+            </div>
+            <div className={css({ display: 'flex', flexDirection: 'column', gap: '4' })}>
+              {OPTIONAL.map((scope) => (
+                <Checkbox
+                  key={scope.id}
+                  label={t(`status.scopes.${scope.id}.label`)}
+                  description={t(`status.scopes.${scope.id}.description`)}
+                  checked={extra.includes(scope.id)}
+                  onCheckedChange={(checked) => toggle(scope.id, checked)}
+                />
+              ))}
+            </div>
           </div>
         </div>
 

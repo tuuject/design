@@ -21,11 +21,18 @@ The values and what each token is for are in `docs/spec/README.md` and the `usag
 ## Size and depth
 
 - `md` wherever the page has room; `sm` only inside dense containers (table cells, tags), never to make a toolbar look tidy. An icon-only control is never `sm`: without a label, 28px is too small a target. One height per row.
-- When in doubt, one spacing step looser.
 - One shape per group of buttons; nested corners stay concentric when padding or shape changes.
 - Glass only over imagery or color, never as decoration on a flat page. Prefer whitespace to a Divider.
 
+## Spacing
+
+- **Group first, then space: tight inside a group, loose between groups.** A column of unlike things never shares one gap. If every gap is equal, the hierarchy is missing: wrap what belongs together (a title and its message) and space the groups apart.
+- Inside one card, as the Admin consent page does: a heading and the text under it `2` to `3`, items in a list `4`, groups `6`. `1` is only for a label and its `small` second line; a heading 4px from its text reads as one block.
+- When in doubt, one spacing step looser.
+
 ## Style pitfalls no check catches
+
+- Divider brings its own block margin (`4`). Inside a `gap` stack the two add up to a hole around the line: put the Divider and the groups it separates in a wrapper with no gap, so its margin is the only space.
 
 - Panda spacing takes the step key: `padding: '6'`. `'space-6'` silently generates an empty rule.
 - Panda extracts statically: a value computed at runtime is dropped without a warning. Write it as one string literal and reach tokens with `token()`.
